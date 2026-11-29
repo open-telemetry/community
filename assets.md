@@ -206,6 +206,15 @@ Link: https://copr.fedorainfracloud.org/coprs/opentelemetry/
 - Point of contact email is packaging-maintainers@opentelemetry.io
 - Admin: [@open-telemetry/packaging-maintainers](https://github.com/orgs/open-telemetry/teams/packaging-maintainers)
 
+### openSUSE Build Service
+
+We have a [OBS](https://build.opensuse.org/) account to build and publish Deb and RPM packages.
+
+Link: https://build.opensuse.org/users/opentelemetry
+
+- Point of contact email is packaging-maintainers@opentelemetry.io
+- Admin: [@open-telemetry/packaging-maintainers](https://github.com/orgs/open-telemetry/teams/packaging-maintainers)
+
 ## Artifact repositories
 
 ### NuGet OpenTelemetry organization
