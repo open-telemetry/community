@@ -10,7 +10,9 @@ Two environment variables are used across these scripts to configure output file
 The `generate-voters-roll.py` script generates a CSV file with the GitHub logins and contributions of the eligible voters for the upcoming elections. It works in two steps:
 
 1. Queries the PostgreSQL Data Source backing `opentelemetry.devstats.cncf.io` to get the list of contributors with at least 20 contributions in the last year. It then uses the GitHub REST API to get the GitHub login (capitalized) for each user.
-2. Fetches the full contributor list from [LFX Insights](https://insights.linuxfoundation.org/project/opentelemetry/contributors) and adds any contributors that devstats missed. Only contributors with at least 50 contributions are considered. For a contributor with multiple GitHub handles, if any of them is already on the list the contributor is skipped; otherwise the handles are resolved through the GitHub REST API and the login of the first one that resolves is added. A contributor whose handles do not resolve to any GitHub account is skipped.
+2. Fetches the full contributor list from [LFX Insights](https://insights.linuxfoundation.org/project/opentelemetry/contributors) and adds any contributors that devstats missed. Only contributors with at least 50 contributions are considered. For a contributor with multiple GitHub handles, if any of them is already on the list the contributor is skipped; otherwise the handles are resolved through the GitHub REST API and the login of the first one that resolves is added. A contributor whose handles are all confirmed missing accounts (404) is skipped.
+
+A handle is only treated as missing when GitHub answers 404. Any other lookup failure (rate limit, authentication error, outage) is retried a few times and then aborts the run, so a roll is never written with eligible contributors silently dropped. `GITHUB_MAX_ATTEMPTS` sets the number of attempts per handle (defaults to 3).
 
 The merged list is written sorted case-insensitively by GitHub login.
 

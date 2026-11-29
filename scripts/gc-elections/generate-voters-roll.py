@@ -17,24 +17,47 @@ _today = datetime.date.today()
 LFX_END_DATE = os.getenv("LFX_END_DATE", _today.isoformat())
 LFX_START_DATE = os.getenv("LFX_START_DATE", (_today - datetime.timedelta(days=365)).isoformat())
 
+GH_MAX_ATTEMPTS = int(os.getenv("GITHUB_MAX_ATTEMPTS", "3"))
+GH_RETRY_DELAY = 2
 
-# Get GitHub login from lowercase username
+
+# Get GitHub login from lowercase username.
+# Returns None only for a confirmed missing account (404). Any other failure is
+# retried and then raised, so a rate limit, an auth error or a GitHub outage
+# aborts the run instead of quietly dropping an eligible voter from the roll.
 def get_github_login(username):
     print(f"Getting GitHub login for {username}")
-    time.sleep(0.1)  # Sleep for 100ms to avoid rate limiting
     url = f'https://api.github.com/users/{username}'
     headers = {}
     if GH_TOKEN:
         headers = {
             'Authorization': f'token {GH_TOKEN}'
         }
-    response = requests.get(url, headers=headers)
-    if response.status_code == 200:
-        data = response.json()
-        return data['login']
-    else:
-        print(f"Failed to retrieve login for {username}: {response.status_code}")
-        return None
+
+    last_error = "no attempt made"
+    for attempt in range(GH_MAX_ATTEMPTS):
+        time.sleep(0.1)  # Sleep for 100ms to avoid rate limiting
+        try:
+            response = requests.get(url, headers=headers, timeout=30)
+        except requests.RequestException as err:
+            last_error = f"{type(err).__name__}: {err}"
+        else:
+            if response.status_code == 200:
+                data = response.json()
+                return data['login']
+            if response.status_code == 404:
+                print(f"No GitHub account for {username}")
+                return None
+            last_error = f"HTTP {response.status_code}"
+        if attempt + 1 < GH_MAX_ATTEMPTS:
+            delay = GH_RETRY_DELAY * 2 ** attempt
+            print(f"Failed to retrieve login for {username} ({last_error}), retrying in {delay}s")
+            time.sleep(delay)
+
+    raise RuntimeError(
+        f"Failed to retrieve login for {username} after {GH_MAX_ATTEMPTS} attempt(s): "
+        f"{last_error}. Aborting without writing the voters roll."
+    )
 
 
 # Use devstats to get users and contributions with more than 20 contributions in the last year
@@ -122,7 +145,8 @@ def get_lfx_contributors():
 # Resolve an LFX contributor to a canonical GitHub login.
 # LFX handle arrays are not validated against GitHub and are not ordered by
 # recency, so the first entry is often a retired or renamed account. Return the
-# first handle the API resolves, or None if none of them is a live account.
+# first handle the API resolves, or None if every handle is a confirmed missing
+# account. Lookup failures are raised by get_github_login, never swallowed here.
 def resolve_lfx_handle(handles):
     for handle in handles:
         handle = handle.strip()
