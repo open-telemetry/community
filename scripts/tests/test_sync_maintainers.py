@@ -6,6 +6,7 @@ import importlib.util
 import json
 import subprocess
 import tempfile
+import traceback
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -41,6 +42,17 @@ class MaintainerSyncTest(unittest.TestCase):
             self.assertEqual(pages[0] + pages[1], sync.github_list("endpoint"))
         self.assertIn("--paginate", run.call_args.args[0])
         self.assertIn("--slurp", run.call_args.args[0])
+
+    def test_github_failures_include_stderr_and_preserve_exception_type(self):
+        for stderr in ("gh: Resource not accessible (HTTP 403)\n", None):
+            with self.subTest(stderr=stderr):
+                error = subprocess.CalledProcessError(1, ["gh", "api"], stderr=stderr)
+                with mock.patch.object(sync.subprocess, "run", side_effect=error):
+                    with self.assertRaises(subprocess.CalledProcessError) as raised:
+                        sync.github_command(["gh", "api", "endpoint"])
+                self.assertIs(error, raised.exception)
+                if stderr:
+                    self.assertIn(stderr.strip(), "".join(traceback.format_exception(error)))
 
     def test_selects_maintainer_teams_and_deduplicates_members(self):
         responses = {
@@ -117,7 +129,9 @@ class MaintainerSyncTest(unittest.TestCase):
                             "sha": "file-sha",
                             "content": base64.b64encode(original.encode()).decode(),
                         },
-                        {},
+                        {"tree": {"sha": "base-tree"}},
+                        {"sha": "updated-tree"},
+                        {"sha": "commit-sha"},
                         {},
                         {"html_url": "pr-url"},
                     ]) as api,
@@ -129,79 +143,119 @@ class MaintainerSyncTest(unittest.TestCase):
                     mock.patch("builtins.print"),
                 ):
                     sync.main()
+                api.assert_any_call(
+                    "repos/open-telemetry/community/contents/people.yml?ref=base-sha"
+                )
+                writes = [call for call in api.call_args_list if len(call.args) > 1]
+                ref_call = mock.call(
+                    f"repos/bot/community/git/refs/heads/{sync.BRANCH}",
+                    "PATCH", {"sha": "commit-sha", "force": True},
+                ) if existing else mock.call(
+                    "repos/bot/community/git/refs", "POST",
+                    {"ref": f"refs/heads/{sync.BRANCH}", "sha": "commit-sha"},
+                )
                 self.assertEqual([
-                    mock.call("repos/open-telemetry/community"),
-                    mock.call("repos/open-telemetry/community/git/ref/heads/trunk"),
-                    mock.call("repos/open-telemetry/community/contents/people.yml?ref=base-sha"),
-                ], api.call_args_list[:3])
-                branch_call = api.call_args_list[3]
-                if existing:
-                    self.assertEqual(mock.call(
-                        f"repos/bot/community/git/refs/heads/{sync.BRANCH}",
-                        "PATCH", {"sha": "base-sha", "force": True},
-                    ), branch_call)
-                else:
-                    self.assertEqual(mock.call(
-                        "repos/bot/community/git/refs", "POST",
-                        {"ref": f"refs/heads/{sync.BRANCH}", "sha": "base-sha"},
-                    ), branch_call)
-                endpoint, method, payload = api.call_args_list[4].args
-                self.assertEqual("repos/bot/community/contents/people.yml", endpoint)
-                self.assertEqual("PUT", method)
-                self.assertEqual("file-sha", payload["sha"])
-                self.assertEqual(sync.BRANCH, payload["branch"])
+                    mock.call("repos/bot/community/git/trees", "POST", {
+                        "base_tree": "base-tree",
+                        "tree": [{
+                            "path": "people.yml", "mode": "100644",
+                            "type": "blob", "content": mock.ANY,
+                        }],
+                    }),
+                    mock.call("repos/bot/community/git/commits", "POST", {
+                        "message": sync.PR_TITLE,
+                        "tree": "updated-tree", "parents": ["base-sha"],
+                    }),
+                    ref_call,
+                    mock.call("repos/open-telemetry/community/pulls", "POST", {
+                        "title": sync.PR_TITLE, "body": sync.build_pr_body(["bob"]),
+                        "head": f"bot:{sync.BRANCH}", "base": "trunk",
+                    }),
+                ], writes)
                 self.assertEqual(
                     {"people": {"alice": {"slackMemberId": "U123"}, "bob": {}}},
-                    yaml.safe_load(base64.b64decode(payload["content"])),
+                    yaml.safe_load(writes[0].args[2]["tree"][0]["content"]),
                 )
-                self.assertEqual(mock.call(
-                    "repos/open-telemetry/community/pulls", "POST", {
-                        "title": sync.PR_TITLE,
-                        "body": sync.build_pr_body(["bob"]),
-                        "head": f"bot:{sync.BRANCH}",
-                        "base": "trunk",
-                    },
-                ), api.call_args_list[5])
 
-    def test_create_maintainer_pr_without_additions_does_not_write(self):
+    def test_commit_failure_does_not_move_branch(self):
+        error = subprocess.CalledProcessError(1, ["gh", "api"])
         with (
             mock.patch.object(sync, "github_api", side_effect=[
                 {"default_branch": "main"},
                 {"object": {"sha": "base-sha"}},
-                {"content": base64.b64encode(b"people:\n  alice: {}\n").decode()},
-            ]),
-            mock.patch.object(sync, "ensure_fork") as fork,
-            mock.patch("builtins.print"),
+                {"content": base64.b64encode(b"people: {}\n").decode()},
+                {"tree": {"sha": "base-tree"}},
+                {"sha": "updated-tree"},
+                error,
+            ]) as api,
+            mock.patch.object(sync, "github_list", return_value=[]),
+            mock.patch.object(sync, "ensure_fork", return_value="bot/community"),
         ):
-            self.assertIsNone(sync.create_maintainer_pr(["Alice"]))
-        fork.assert_not_called()
+            with self.assertRaises(subprocess.CalledProcessError):
+                sync.create_maintainer_pr(["alice"])
+        writes = [call for call in api.call_args_list if len(call.args) > 1]
+        self.assertFalse(any("/git/refs" in call.args[0] for call in writes))
 
-    def test_updates_open_or_reopens_closed_pr(self):
-        error = subprocess.CalledProcessError(1, ["gh", "api"])
-        for state in ("open", "closed"):
-            with self.subTest(existing=state):
-                prs = [
-                    {"number": 1, "merged_at": "2026-01-01"},
-                    {"number": 2, "merged_at": None},
-                ]
-                responses = [prs] if state == "open" else [[], prs]
+    def test_list_open_prs_filters_owner_branch_and_base(self):
+        with mock.patch.object(sync, "github_list", return_value=[]) as pulls:
+            self.assertEqual([], sync.list_open_prs("bot", "main"))
+        url = urlsplit(pulls.call_args.args[0])
+        self.assertEqual("repos/open-telemetry/community/pulls", url.path)
+        self.assertEqual({
+            "head": [f"bot:{sync.BRANCH}"], "base": ["main"],
+            "state": ["open"], "per_page": ["100"],
+        }, parse_qs(url.query))
+
+    def test_no_additions_closes_open_prs_without_creating_fork(self):
+        for prs in ([], [{"number": 2}]):
+            with self.subTest(prs=prs):
                 with (
                     mock.patch.object(sync, "github_api", side_effect=[
-                        error, {"html_url": "pr-url"},
+                        {"default_branch": "main"},
+                        {"object": {"sha": "base-sha"}},
+                        {"content": base64.b64encode(b"people:\n  alice: {}\n").decode()},
+                        {"login": "bot"},
+                        {},
                     ]) as api,
-                    mock.patch.object(sync, "github_list", side_effect=responses) as pulls,
+                    mock.patch.object(sync, "list_open_prs", return_value=prs) as pulls,
+                    mock.patch.object(sync, "ensure_fork") as fork,
+                    mock.patch("builtins.print"),
                 ):
-                    self.assertEqual(
-                        "pr-url", sync.create_or_update_pr("bot/community", "main", "body")
-                    )
-                self.assertEqual(mock.call(
-                    "repos/open-telemetry/community/pulls/2", "PATCH",
-                    {"title": sync.PR_TITLE, "body": "body", "state": "open"},
-                ), api.call_args)
-                query = parse_qs(urlsplit(pulls.call_args.args[0]).query)
-                self.assertEqual([f"bot:{sync.BRANCH}"], query["head"])
-                self.assertEqual(["main"], query["base"])
-                self.assertEqual([state], query["state"])
+                    self.assertIsNone(sync.create_maintainer_pr(["Alice"]))
+                fork.assert_not_called()
+                pulls.assert_called_once_with("bot", "main")
+                writes = [call for call in api.call_args_list if len(call.args) > 1]
+                self.assertEqual([
+                    mock.call("repos/open-telemetry/community/pulls/2", "PATCH", {
+                        "state": "closed",
+                    }),
+                ] if prs else [], writes)
+
+    def test_updates_existing_open_pr(self):
+        error = subprocess.CalledProcessError(1, ["gh", "api"])
+        with (
+            mock.patch.object(sync, "github_api", side_effect=[
+                error, {"html_url": "pr-url"},
+            ]) as api,
+            mock.patch.object(sync, "list_open_prs", return_value=[{"number": 2}]),
+        ):
+            self.assertEqual(
+                "pr-url", sync.create_or_update_pr("bot/community", "main", "body")
+            )
+        self.assertEqual(mock.call(
+            "repos/open-telemetry/community/pulls/2", "PATCH",
+            {"title": sync.PR_TITLE, "body": "body"},
+        ), api.call_args)
+
+    def test_failed_pr_creation_without_open_pr_raises(self):
+        error = subprocess.CalledProcessError(1, ["gh", "api"])
+        with (
+            mock.patch.object(sync, "github_api", side_effect=error),
+            mock.patch.object(sync, "list_open_prs", return_value=[]),
+        ):
+            with self.assertRaises(subprocess.CalledProcessError) as raised:
+                sync.create_or_update_pr("bot/community", "main", "body")
+        self.assertIs(error, raised.exception)
 
     def test_main_dry_run_and_write(self):
         original = "teams: {}\npeople:\n  alice: {}\n"

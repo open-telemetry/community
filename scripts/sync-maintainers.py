@@ -20,28 +20,30 @@ BRANCH = "automation/sync-maintainers"
 PR_TITLE = "Add missing maintainers to people.yml"
 
 
+def github_command(command, **kwargs):
+    try:
+        result = subprocess.run(
+            command, capture_output=True, text=True, check=True, **kwargs
+        )
+    except subprocess.CalledProcessError as error:
+        if error.stderr:
+            error.add_note(error.stderr.strip())
+        raise
+    return json.loads(result.stdout)
+
+
 def github_api(endpoint, method="GET", data=None):
     command = ["gh", "api", "--method", method, endpoint]
     if data is not None:
         command.extend(["--input", "-"])
-    result = subprocess.run(
-        command,
-        input=json.dumps(data) if data is not None else None,
-        capture_output=True,
-        text=True,
-        check=True,
+    return github_command(
+        command, input=json.dumps(data) if data is not None else None
     )
-    return json.loads(result.stdout)
 
 
 def github_list(endpoint):
-    result = subprocess.run(
-        ["gh", "api", "--paginate", "--slurp", endpoint],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    return [item for page in json.loads(result.stdout) for item in page]
+    pages = github_command(["gh", "api", "--paginate", "--slurp", endpoint])
+    return [item for page in pages for item in page]
 
 
 def get_maintainers():
@@ -106,6 +108,13 @@ def ensure_fork():
             time.sleep(5)
 
 
+def list_open_prs(owner, base):
+    query = urlencode({
+        "head": f"{owner}:{BRANCH}", "base": base, "state": "open", "per_page": 100,
+    })
+    return github_list(f"repos/{REPOSITORY}/pulls?{query}")
+
+
 def create_or_update_pr(fork, base, body):
     endpoint = f"repos/{REPOSITORY}/pulls"
     head = f"{fork.split('/')[0]}:{BRANCH}"
@@ -117,19 +126,11 @@ def create_or_update_pr(fork, base, body):
             "base": base,
         })["html_url"]
     except subprocess.CalledProcessError:
-        # Resetting the branch can auto-close its PR.
-        for state in ("open", "closed"):
-            query = urlencode({
-                "head": head, "base": base, "state": state, "per_page": 100,
-            })
-            for pr in github_list(f"{endpoint}?{query}"):
-                if pr.get("merged_at"):
-                    continue
-                return github_api(f"{endpoint}/{pr['number']}", "PATCH", {
-                    "title": PR_TITLE,
-                    "body": body,
-                    "state": "open",
-                })["html_url"]
+        for pr in list_open_prs(fork.split('/')[0], base):
+            return github_api(f"{endpoint}/{pr['number']}", "PATCH", {
+                "title": PR_TITLE,
+                "body": body,
+            })["html_url"]
         raise
 
 
@@ -141,25 +142,32 @@ def create_maintainer_pr(maintainers):
     original = base64.b64decode(people["content"]).decode("utf-8")
     content, added = add_missing_people(original, maintainers)
     if not added:
+        owner = github_api("user")["login"]
+        for pr in list_open_prs(owner, base):
+            github_api(f"{endpoint}/pulls/{pr['number']}", "PATCH", {"state": "closed"})
         print("All maintainers are already in people.yml.")
         return None
 
     fork = ensure_fork()
+    base_tree = github_api(f"{endpoint}/git/commits/{base_sha}")["tree"]["sha"]
+    tree = github_api(f"repos/{fork}/git/trees", "POST", {
+        "base_tree": base_tree,
+        "tree": [{
+            "path": "people.yml", "mode": "100644", "type": "blob", "content": content,
+        }],
+    })["sha"]
+    commit = github_api(f"repos/{fork}/git/commits", "POST", {
+        "message": PR_TITLE, "tree": tree, "parents": [base_sha],
+    })["sha"]
     refs = github_list(f"repos/{fork}/git/matching-refs/heads/{BRANCH}")
     if any(ref["ref"] == f"refs/heads/{BRANCH}" for ref in refs):
         github_api(f"repos/{fork}/git/refs/heads/{BRANCH}", "PATCH", {
-            "sha": base_sha, "force": True,
+            "sha": commit, "force": True,
         })
     else:
         github_api(f"repos/{fork}/git/refs", "POST", {
-            "ref": f"refs/heads/{BRANCH}", "sha": base_sha,
+            "ref": f"refs/heads/{BRANCH}", "sha": commit,
         })
-    github_api(f"repos/{fork}/contents/people.yml", "PUT", {
-        "message": PR_TITLE,
-        "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
-        "sha": people["sha"],
-        "branch": BRANCH,
-    })
     return create_or_update_pr(fork, base, build_pr_body(added))
 
 
