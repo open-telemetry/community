@@ -147,6 +147,9 @@ people:
     company: Google
     slackMemberId: U01KV42PNBT
     termEnd: October 2028
+  laurit:
+    name: Lauri Tulmin
+    slackMemberId: U01SV0Z6VBQ
   lmolkova:
     name: Liudmila Molkova
     company: Google
