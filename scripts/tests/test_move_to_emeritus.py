@@ -459,6 +459,165 @@ class SecurityInsightsTest(unittest.TestCase):
         self.assertIn("name: Bob Example", result)
         self.assertIn("primary: false", result)
 
+    def test_v2_required_list_guard_tolerates_inline_comment_on_key(self):
+        """`administrators: # owners` should still be recognised as the parent
+        key so the empty-list guard fires for a sole administrator.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "project:\n"
+            "  administrators: # owners of this project\n"
+            "    - name: Alice Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/alice\n"
+            "      primary: true\n"
+        )
+
+        result, changed = emeritus._remove_security_insights_entry_v2(doc, "alice")
+
+        self.assertFalse(changed)
+        self.assertIn("https://github.com/alice", result)
+
+    def test_v2_required_list_guard_tolerates_crlf(self):
+        """A file with CRLF line endings must still trigger the empty-list
+        guard when removing the sole administrator.
+        """
+        doc = (
+            "header:\r\n"
+            "  schema-version: 2.0.0\r\n"
+            "project:\r\n"
+            "  administrators:\r\n"
+            "    - name: Alice Example\r\n"
+            "      affiliation: Example Corp\r\n"
+            "      social: https://github.com/alice\r\n"
+            "      primary: true\r\n"
+        )
+
+        result, changed = emeritus._remove_security_insights_entry_v2(doc, "alice")
+
+        self.assertFalse(changed)
+        self.assertIn("https://github.com/alice", result)
+
+    def test_v2_required_list_guard_tolerates_indentless_sequence(self):
+        """An indentless sequence (items at the same indent as the parent key)
+        must still be recognised so the empty-list guard fires.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "administrators:\n"
+            "- name: Alice Example\n"
+            "  affiliation: Example Corp\n"
+            "  social: https://github.com/alice\n"
+            "  primary: true\n"
+        )
+
+        result, changed = emeritus._remove_security_insights_entry_v2(doc, "alice")
+
+        self.assertFalse(changed)
+        self.assertIn("https://github.com/alice", result)
+
+    def test_unresolved_check_excludes_hyphenated_handles(self):
+        """Removing `alice` must not flag her as unresolved when the file
+        contains an unrelated `alice-other` handle.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "  last-updated: '2026-01-01'\n"
+            "project:\n"
+            "  administrators:\n"
+            "    - name: Alice Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/alice\n"
+            "      primary: true\n"
+            "    - name: Alice Other\n"
+            "      affiliation: Other Corp\n"
+            "      social: https://github.com/alice-other\n"
+            "      primary: false\n"
+        )
+
+        new_content, unresolved = emeritus._update_security_insights(
+            doc, ["alice"], schema_major=2, today_iso="2026-11-30"
+        )
+
+        # Alice was removed.
+        self.assertNotIn("Alice Example", new_content)
+        # alice-other survived.
+        self.assertIn("github.com/alice-other", new_content)
+        # Alice is not reported as unresolved despite alice-other being present.
+        self.assertEqual([], unresolved)
+
+    def test_update_refreshes_last_updated_on_change(self):
+        """When an entry is removed, `last-updated:` is set to today's date,
+        preserving quote style. `last-reviewed:` is left untouched.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "  last-reviewed: '2026-01-01'\n"
+            "  last-updated: '2026-01-01'\n"
+            "project:\n"
+            "  administrators:\n"
+            "    - name: Alice Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/alice\n"
+            "      primary: true\n"
+            "    - name: Bob Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/bob\n"
+            "      primary: false\n"
+        )
+
+        new_content, _ = emeritus._update_security_insights(
+            doc, ["alice"], schema_major=2, today_iso="2026-11-30"
+        )
+
+        self.assertIn("last-updated: '2026-11-30'", new_content)
+        # last-reviewed stays — this automation is not a review.
+        self.assertIn("last-reviewed: '2026-01-01'", new_content)
+
+    def test_update_leaves_last_updated_alone_when_no_change(self):
+        """When nothing is removed, `last-updated:` is NOT touched."""
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "  last-updated: '2026-01-01'\n"
+            "project:\n"
+            "  administrators:\n"
+            "    - name: Bob Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/bob\n"
+            "      primary: false\n"
+        )
+
+        new_content, _ = emeritus._update_security_insights(
+            doc, ["alice"], schema_major=2, today_iso="2026-11-30"
+        )
+
+        self.assertEqual(doc, new_content)
+
+    def test_touch_last_updated_preserves_double_quotes(self):
+        """Quote style is preserved on the `last-updated:` value."""
+        doc = (
+            "header:\n"
+            '  last-updated: "2026-01-01"\n'
+        )
+        result = emeritus._touch_last_updated(doc, today_iso="2026-11-30")
+        self.assertIn('last-updated: "2026-11-30"', result)
+
+    def test_touch_last_updated_preserves_unquoted(self):
+        """An unquoted `last-updated:` value stays unquoted after update."""
+        doc = (
+            "header:\n"
+            "  last-updated: 2026-01-01\n"
+        )
+        result = emeritus._touch_last_updated(doc, today_iso="2026-11-30")
+        self.assertIn("last-updated: 2026-11-30\n", result)
+        self.assertNotIn("'2026-11-30'", result)
+        self.assertNotIn('"2026-11-30"', result)
+
     def test_v2_keeps_entry_when_removal_would_empty_required_list(self):
         """If Alice is the only administrator, removing her would leave
         `administrators:` as a null value and violate the upstream schema.

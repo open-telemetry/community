@@ -1289,6 +1289,20 @@ def _is_structural(line):
     return bool(stripped) and not stripped.startswith("#")
 
 
+def _key_name(stripped_line):
+    """Return the key name if the (left-stripped) line is a mapping key,
+    else None. Tolerates trailing CR and inline comments.
+
+    `"administrators: # owners\\r" -> "administrators"`
+    `"- name: Alice"              -> None`  (list item, not a key line)
+    """
+    # Strip trailing CRLF + inline comments before checking for ':'.
+    before_comment = stripped_line.rstrip().split("#", 1)[0].rstrip()
+    if not before_comment.endswith(":"):
+        return None
+    return before_comment[:-1].strip()
+
+
 def _find_enclosing_list_item(lines, match_i, social_indent):
     """Return (item_start, item_end, parent_key) for the list item that
     contains `lines[match_i]`, or None if the match is in a non-list mapping.
@@ -1298,6 +1312,8 @@ def _find_enclosing_list_item(lines, match_i, social_indent):
       preceding list item.
     - Forward scan skips comment lines so a comment at or shallower than the
       item's indent doesn't end the item early.
+    - Parent lookup tolerates inline comments / CRLF on the key line and
+      recognises indentless sequences (parent at the same indent as items).
     """
     # Walk backward to the enclosing "- " item. Stop at mapping boundaries.
     item_start = None
@@ -1337,7 +1353,10 @@ def _find_enclosing_list_item(lines, match_i, social_indent):
     while end > match_i + 1 and not _is_structural(lines[end - 1]):
         end -= 1
 
-    # Walk back from item_start to find the parent key line.
+    # Walk back from item_start to find the parent key line. Skip:
+    #   - contents of preceding sibling items (indent > item_indent)
+    #   - preceding sibling list items at the same indent
+    # Accept indent <= item_indent for indentless sequences.
     parent_key = None
     j = item_start - 1
     while j >= 0:
@@ -1345,21 +1364,31 @@ def _find_enclosing_list_item(lines, match_i, social_indent):
             s = lines[j]
             stripped = s.lstrip()
             indent = len(s) - len(stripped)
-            if indent < item_indent and stripped.endswith(":"):
-                parent_key = stripped.rstrip(":").strip()
-                break
+            if indent > item_indent:
+                j -= 1
+                continue
+            if indent == item_indent and stripped.startswith("- "):
+                j -= 1
+                continue
+            if indent <= item_indent:
+                parent_key = _key_name(stripped)
+            break
         j -= 1
 
     return (item_start, end, parent_key)
 
 
 def _count_list_items(lines, parent_key):
-    """Count direct `- ` list items under the first occurrence of `parent_key:`."""
+    """Count direct `- ` list items under the first occurrence of `parent_key:`.
+
+    Tolerates inline comments / CRLF on the key line and recognises indentless
+    sequences (where items are at the same indent as the parent key).
+    """
     for i, line in enumerate(lines):
         if not _is_structural(line):
             continue
         stripped = line.lstrip()
-        if not stripped.startswith(f"{parent_key}:"):
+        if _key_name(stripped) != parent_key:
             continue
         parent_indent = len(line) - len(stripped)
         item_indent = None
@@ -1370,7 +1399,12 @@ def _count_list_items(lines, parent_key):
                 continue
             inner_stripped = inner.lstrip()
             ind = len(inner) - len(inner_stripped)
-            if ind <= parent_indent:
+            # Stop at the next sibling or uncle key (non-list-item at a
+            # non-nested indent). Keep going for indentless-sequence items at
+            # the same indent as the parent.
+            if ind < parent_indent:
+                break
+            if ind <= parent_indent and not inner_stripped.startswith("- "):
                 break
             if inner_stripped.startswith("- "):
                 if item_indent is None:
@@ -1438,12 +1472,39 @@ def _remove_security_insights_entry_v2(content, username):
     return "\n".join(lines), True
 
 
-def _update_security_insights(content, usernames, schema_major):
+_LAST_UPDATED_RE = re.compile(
+    r"^(\s*last-updated:\s*)(['\"]?)([^\s'\"#]+)\2",
+    re.MULTILINE,
+)
+
+
+def _touch_last_updated(content, today_iso=None):
+    """Update the first `last-updated:` line to `today_iso` (UTC date).
+
+    Preserves quote style (single, double, or unquoted). Leaves
+    `last-reviewed:` and any other fields untouched. Returns content unchanged
+    if no `last-updated:` line exists.
+    """
+    if today_iso is None:
+        today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    def replace(m):
+        prefix, quote, _old = m.group(1), m.group(2) or "", m.group(3)
+        return f"{prefix}{quote}{today_iso}{quote}"
+
+    return _LAST_UPDATED_RE.sub(replace, content, count=1)
+
+
+def _update_security_insights(content, usernames, schema_major, today_iso=None):
     """Remove each user from a security-insights file.
 
     Returns (new_content, unresolved) where `unresolved` is the subset of
     `usernames` whose GitHub URL still appears in the file after removal
     (so a maintainer can address it by hand).
+
+    If any user was removed, `header.last-updated` is refreshed to
+    `today_iso` (defaults to today's UTC date). `last-reviewed` is left
+    untouched — this automation is not a review.
     """
     new_content = content
     for user in usernames:
@@ -1452,10 +1513,16 @@ def _update_security_insights(content, usernames, schema_major):
         else:
             new_content, _ = _remove_security_insights_entry_v2(new_content, user)
 
+    if new_content != content:
+        new_content = _touch_last_updated(new_content, today_iso=today_iso)
+
     unresolved = []
     for user in usernames:
+        # Use a negative lookahead instead of \b so a remaining URL like
+        # ".../alice-other" doesn't flag a successfully-removed `alice` as
+        # unresolved. GitHub usernames use [A-Za-z0-9-].
         still_there = re.search(
-            rf"github\.com/{re.escape(user)}\b",
+            rf"github\.com/{re.escape(user)}(?![A-Za-z0-9-])",
             new_content,
             re.IGNORECASE,
         )
