@@ -10,6 +10,19 @@ Find recordings and transcripts on the
 [OpenTelemetry meetings page](https://zoom-lfx.platform.linuxfoundation.org/meetings/opentelemetry),
 in the list of past meetings.
 
+## Request a recording edit or removal
+
+1. Sign in to [LFX](https://app.lfx.dev/meetings). Under **Meetings > Past**, open the
+   specific occurrence, not just the recurring meeting series.
+2. Open the support chat bubble in the bottom-right corner of the meeting page.
+   Include the project name (OpenTelemetry), the meeting name, date, and link,
+   and whether you want the recording trimmed or deleted. For a trim, include
+   the affected timestamps if known.
+3. You may need to ask the bot to connect you with a support agent.
+
+If the transcript or AI summary contains sensitive information, ask LFX Support
+to restrict access or redact the affected material.
+
 ## Legacy recordings
 
 Recordings of meetings held before the migration to LFX are not on the meetings page.
