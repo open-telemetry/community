@@ -144,7 +144,9 @@ people:
     company: Grafana Labs
     slackMemberId: U018R7326HH
   cyrille-leclerc: {}
-  damemi: {}
+  damemi:
+    name: Mike Dame
+    slackMemberId: U018XAA4J2Y
   danielgblanco:
     name: Daniel Gomez Blanco
     company: New Relic
