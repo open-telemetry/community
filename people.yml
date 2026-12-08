@@ -211,7 +211,10 @@ people:
     name: Jack Berg
     company: Grafana Labs
     slackMemberId: U01RSKN831D
-  jaronoff97: {}
+  jaronoff97:
+    name: Jacob Aronoff
+    company: Cribl
+    slackMemberId: U038E2ENF0Q
   jaydeluca:
     name: Jay DeLuca
     company: Grafana Labs
