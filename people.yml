@@ -114,7 +114,10 @@ people:
     termEnd: October 2027
   avillela: {}
   basti1302: {}
-  bidetofevil: {}
+  bidetofevil:
+    name: Hanson Ho
+    company: Palo Alto Networks
+    slackMemberId: U05BTTUH04A
   bjandras: {}
   bobstrecansky: {}
   bogdandrutu:
@@ -188,7 +191,10 @@ people:
     name: Florian Lehner
     company: Datadog
     slackMemberId: U03HTG93DM5
-  fractalwrench: {}
+  fractalwrench:
+    name: Jamie Lynch
+    company: Palo Alto Networks
+    slackMemberId: U06JZ2GF7U1
   frzifus: {}
   grcevski: {}
   gshriver: {}
@@ -211,7 +217,10 @@ people:
     slackMemberId: U083W33S01F
   jmw51798: {}
   joaopgrassi: {}
-  joaquin-diaz: {}
+  joaquin-diaz:
+    name: Joaquín Díaz
+    company: Palo Alto Networks
+    slackMemberId: U090VDURZBL
   johannaojeling: {}
   jpkrohling:
     name: Juraci Paixão Kröhling
@@ -273,7 +282,10 @@ people:
     termEnd: October 2028
   nachoBonafonte: {}
   nrcventura: {}
-  overbalance: {}
+  overbalance:
+    name: Jared Freeze
+    company: Palo Alto Networks
+    slackMemberId: U091HPMS2L8
   pavolloffay: {}
   pdelewski: {}
   pellared:
