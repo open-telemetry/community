@@ -339,4 +339,7 @@ people:
   ymotongpoo: {}
   yonch: {}
   yordis: {}
-  zacharycmontoya: {}
+  zacharycmontoya:
+    name: Zach Montoya
+    company: Datadog
+    slackMemberId: U01NXH48R4J
