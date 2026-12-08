@@ -334,7 +334,10 @@ people:
   vitorvasc: {}
   wolfgangcodes: {}
   wpessers: {}
-  x1unix: {}
+  x1unix:
+    name: Denys Sedchenko
+    company: Grafana Labs
+    slackMemberId: U0ACV6PUKPD
   xrmx: {}
   xuan-cao-swi: {}
   y1yang0: {}
