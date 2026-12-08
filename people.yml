@@ -179,7 +179,9 @@ people:
     company: Elastic
     slackMemberId: U07M54BNFSP
   emdneto: {}
-  esigo: {}
+  esigo:
+    name: Ehsan Saei
+    slackMemberId: U028J3GFH2Q
   evan-bradley:
     name: Evan Bradley
     company: Dynatrace
