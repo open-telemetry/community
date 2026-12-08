@@ -20,8 +20,11 @@ The LFX date range defaults to the last 365 days from today. Override it with `L
 
 Example usage:
 ```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r scripts/gc-elections/generate-voters-roll/requirements.txt
 export GITHUB_TOKEN=your_token_here
-python scripts/gc-elections/generate-voters-roll.py
+python scripts/gc-elections/generate-voters-roll/generate-voters-roll.py
 ```
 
 ## 2. Create GitHub comments
@@ -42,7 +45,7 @@ For this script to work, you must have the GitHub CLI (`gh`) installed and authe
 
 Example usage:
 ```bash
-python scripts/gc-elections/create-github-comments.py -i https://github.com/open-telemetry/community/issues/1173 -d true
+python scripts/gc-elections/create-github-comments/create-github-comments.py -i https://github.com/open-telemetry/community/issues/1173 -d true
 ```
 
 ## 3. Convert voters roll to Helios format
@@ -50,5 +53,5 @@ The `convert-voter-roll-to-helios.py` script converts the voters roll file indic
 
 Example usage:
 ```bash
-python scripts/gc-elections/convert-voter-roll-to-helios.py
+python scripts/gc-elections/convert-voter-roll-to-helios/convert-voter-roll-to-helios.py
 ```

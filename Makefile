@@ -4,21 +4,26 @@ ALL_DOCS := $(shell find . -type f -name '*.md' -not -path './.github/*' -not -p
 # This is needed to make the /repo paths below work in Windows Git Bash
 export MSYS_NO_PATHCONV=1
 
+define run-python-script
+docker run --rm -v "${PWD}:/repo" -w /repo python:3-alpine sh -c \
+	'python -m pip install -r scripts/$(1)/requirements.txt && python scripts/$(1)/$(1).py $(2)'
+endef
+
 .PHONY: generate
 generate:
-	docker run --rm -v ${PWD}:/repo -w /repo python:3-alpine python ./scripts/update-sig-tables.py --install;
-	docker run --rm -v ${PWD}:/repo -w /repo python:3-alpine python ./scripts/update-community-members.py --install;
-	docker run --rm -v ${PWD}:/repo -w /repo python:3-alpine python ./scripts/generate-sponsorship-ledger.py --install;
+	$(call run-python-script,update-sig-tables)
+	$(call run-python-script,update-community-members)
+	$(call run-python-script,generate-sponsorship-ledger)
 
 .PHONY: validate-sigs
 validate-sigs:
-	docker run --rm -v ${PWD}:/repo -w /repo python:3-alpine python ./scripts/validate-workstreams.py --install;
+	$(call run-python-script,validate-workstreams)
 
 .PHONY: check-generate
 check-generate:
-	docker run --rm -v ${PWD}:/repo -w /repo python:3-alpine python ./scripts/update-sig-tables.py --install --check;
-	docker run --rm -v ${PWD}:/repo -w /repo python:3-alpine python ./scripts/update-community-members.py --install --check;
-	docker run --rm -v ${PWD}:/repo -w /repo python:3-alpine python ./scripts/generate-sponsorship-ledger.py --install --check;
+	$(call run-python-script,update-sig-tables,--check)
+	$(call run-python-script,update-community-members,--check)
+	$(call run-python-script,generate-sponsorship-ledger,--check)
 
 .PHONY: markdown-link-check
 markdown-link-check:

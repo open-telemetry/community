@@ -7,25 +7,20 @@
 Validates workstreams.yml.
 
 Usage:
-    python scripts/validate-workstreams.py [--install]
-
-Pass --install to auto-install dependencies (pyyaml, jsonschema) before running.
+    python -m pip install -r scripts/validate-workstreams/requirements.txt
+    python scripts/validate-workstreams/validate-workstreams.py
 
 People validation (gcLiaison/tcSponsor/specSponsor membership checks) requires
 people.yml, which is checked into the repository. Validation fails if it is missing.
 """
 
-import subprocess
 import sys
 from pathlib import Path
-
-if (len(sys.argv) > 1) and (sys.argv[1] == "--install"):
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "pyyaml", "jsonschema"])
 
 import yaml
 import jsonschema
 
-REPO_ROOT    = Path(__file__).parent.parent
+REPO_ROOT    = Path(__file__).parents[2]
 SCRIPTS_DIR  = REPO_ROOT / "scripts"
 
 WORKSTREAMS_FILE   = REPO_ROOT / "workstreams.yml"

@@ -3,13 +3,7 @@
 # Copyright The OpenTelemetry Authors
 # SPDX-License-Identifier: Apache-2.0
 import re
-import subprocess
 import sys
-
-# in the Makefile we use a unmodified python container to run this script, so we need to install pyyaml if it's not already installed
-if (len(sys.argv) > 1) and (sys.argv[1] == "--install"):
-    subprocess.check_call([sys.executable, '-m', 'pip', 'install', 'pyyaml'])
-    sys.argv = sys.argv[1:]
 
 import yaml
 

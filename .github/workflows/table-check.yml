@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.15'
       - name: test move-to-emeritus script
-        run: python -m unittest discover -s scripts/tests
+        run: python -m unittest discover -s scripts/move-to-emeritus/tests
   table-check:
     runs-on: ubuntu-latest
     steps:

@@ -135,16 +135,16 @@ If the README already reflects the member's Emeritus status but a `chore: Remove
 
 ```bash
 # Check all repos and print an activity report (read-only, no changes made)
-GITHUB_TOKEN=<token> python scripts/move-to-emeritus.py
+GITHUB_TOKEN=<token> python scripts/move-to-emeritus/move-to-emeritus.py
 
 # Check only specific repos
-GITHUB_TOKEN=<token> python scripts/move-to-emeritus.py --repo opentelemetry-collector opentelemetry-python
+GITHUB_TOKEN=<token> python scripts/move-to-emeritus/move-to-emeritus.py --repo opentelemetry-collector opentelemetry-python
 
 # Show why each member was marked active or inactive
-GITHUB_TOKEN=<token> python scripts/move-to-emeritus.py --debug
+GITHUB_TOKEN=<token> python scripts/move-to-emeritus/move-to-emeritus.py --debug
 
 # Create PRs and issues (requires a token with fork + PR creation access)
-GITHUB_TOKEN=<token> python scripts/move-to-emeritus.py --create-prs
+GITHUB_TOKEN=<token> python scripts/move-to-emeritus/move-to-emeritus.py --create-prs
 ```
 
 The script is safe to re-run: it will update existing open PRs/issues rather than create duplicates.
