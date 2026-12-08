@@ -210,7 +210,10 @@ people:
     company: Grafana Labs
     slackMemberId: U01RSKN831D
   jaronoff97: {}
-  jaydeluca: {}
+  jaydeluca:
+    name: Jay DeLuca
+    company: Grafana Labs
+    slackMemberId: U02NT7G0R6X
   jerbly: {}
   jhalliday: {}
   jkwatson: {}
