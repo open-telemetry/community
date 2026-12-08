@@ -5,6 +5,7 @@ ignorePaths:
     "tools/github/*",
     "scripts/**/*.py",
     "scripts/**/*.sh",
+    "**/requirements.txt",
     "workstreams.yml",
     "people.yml",
   ]
