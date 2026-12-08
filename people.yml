@@ -207,6 +207,10 @@ people:
     company: Microsoft
     slackMemberId: U0157BDJNBD
     termEnd: October 2028
+  trentm:
+    name: Trent Mick
+    company: Elastic
+    slackMemberId: U038019DA7Q
   tsloughter:
     name: Tristan Sloughter
     company: MyDecisiveAI
