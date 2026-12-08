@@ -147,7 +147,9 @@ people:
     company: Grafana Labs
     slackMemberId: U018R7326HH
   cyrille-leclerc: {}
-  damemi: {}
+  damemi:
+    name: Mike Dame
+    slackMemberId: U018XAA4J2Y
   danielgblanco:
     name: Daniel Gomez Blanco
     company: New Relic
@@ -185,7 +187,10 @@ people:
   fabled: {}
   fbogsany: {}
   felixge: {}
-  florianl: {}
+  florianl:
+    name: Florian Lehner
+    company: Datadog
+    slackMemberId: U03HTG93DM5
   fractalwrench:
     name: Jamie Lynch
     company: Palo Alto Networks
@@ -344,11 +349,17 @@ people:
   vitorvasc: {}
   wolfgangcodes: {}
   wpessers: {}
-  x1unix: {}
+  x1unix:
+    name: Denys Sedchenko
+    company: Grafana Labs
+    slackMemberId: U0ACV6PUKPD
   xrmx: {}
   xuan-cao-swi: {}
   y1yang0: {}
   ymotongpoo: {}
   yonch: {}
   yordis: {}
-  zacharycmontoya: {}
+  zacharycmontoya:
+    name: Zach Montoya
+    company: Datadog
+    slackMemberId: U01NXH48R4J
