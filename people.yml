@@ -44,10 +44,20 @@ teams:
   - tigrannajaryan
   - tsloughter
 people:
+  AlexanderWert: {}
+  AndrejKiri: {}
+  ArielDemarco: {}
+  ChrisLightfootWild: {}
   ChrsMark:
     name: Christos Markou
     company: Elastic
     slackMemberId: U03F51GMPFZ
+  EzzioMoreira: {}
+  GregMefford: {}
+  JakeDern: {}
+  JamieDanielson: {}
+  Kielek: {}
+  LikeTheSalad: {}
   MovieStoreGuy:
     name: Sean Marciniak
     company: Splunk
@@ -56,22 +66,39 @@ people:
     name: Tyler Yahn
     company: Splunk
     slackMemberId: U01N9F13ERG
+  Msksgm: {}
+  NameHaibinZhang: {}
+  Nevay: {}
+  NimrodAvni78: {}
   Oberon00:
     name: Christian Neumüller
     company: Dynatrace
     slackMemberId: U01NM39DZFB
+  SergeyKleyman: {}
+  ThomsonTan: {}
+  TommyCpp: {}
   TylerHelmuth:
     name: Tyler Helmuth
     company: Grafana Labs
     slackMemberId: U02U7S9LJCU
+  XSAM: {}
+  aabmass: {}
+  aalexand: {}
+  adrielp: {}
+  agagniere: {}
+  alanwest: {}
+  albertlockett: {}
   alolita:
     name: Alolita Sharma
     company: Apple
     slackMemberId: U01J8KALC4F
+  amazingakai: {}
+  amy-super: {}
   andrzej-stencel:
     name: Andrzej Stencel
     company: Elastic
     slackMemberId: U071UQ6C81F
+  andykellr: {}
   arminru:
     name: Armin Ruech
     company: Dynatrace
@@ -85,6 +112,11 @@ people:
     company: Honeycomb
     slackMemberId: UDZA7D6AZ
     termEnd: October 2027
+  avillela: {}
+  basti1302: {}
+  bidetofevil: {}
+  bjandras: {}
+  bobstrecansky: {}
   bogdandrutu:
     name: Bogdan Drutu
     company: Snowflake
@@ -93,10 +125,16 @@ people:
     name: Braydon Kains
     company: Google
     slackMemberId: U047D3ETU8P
+  breedx-splk: {}
+  brettmc: {}
+  bryannaegele: {}
+  bryce-b: {}
   carlosalberto:
     name: Carlos Alberto Cortez
     company: Dash0
     slackMemberId: U0195U54X1T
+  chalin: {}
+  christos68k: {}
   cijothomas:
     name: Cijo Thomas
     company: Microsoft
@@ -105,18 +143,28 @@ people:
     name: Alex Boten
     company: Grafana Labs
     slackMemberId: U018R7326HH
+  cyrille-leclerc: {}
+  damemi: {}
   danielgblanco:
     name: Daniel Gomez Blanco
     company: New Relic
     termEnd: October 2028
+  darccio: {}
   dashpole:
     name: David Ashpole
     company: Google
     slackMemberId: U01BQ0KKLM8
+  david-luna: {}
+  dazuma: {}
+  dbarker: {}
+  didiViking: {}
+  dmathieu: {}
   dmitryax:
-    name: Dmitry Anoshin 
+    name: Dmitry Anoshin
     company: Splunk
     slackMemberId: U027X6T4GDU
+  douglascamata: {}
+  drewrelmas: {}
   dyladan:
     name: Daniel Dyla
     company: Dynatrace
@@ -125,18 +173,41 @@ people:
     name: Edmo Vamerlatti Costa
     company: Elastic
     slackMemberId: U07M54BNFSP
+  emdneto: {}
+  esigo: {}
   evan-bradley:
     name: Evan Bradley
     company: Dynatrace
     slackMemberId: U03J1P68GPM
+  fabled: {}
+  fbogsany: {}
+  felixge: {}
+  florianl: {}
+  fractalwrench: {}
+  frzifus: {}
+  grcevski: {}
+  gshriver: {}
+  herin049: {}
+  immavalls: {}
+  inge4pres: {}
+  intuibase: {}
   jack-berg:
     name: Jack Berg
     company: Grafana Labs
     slackMemberId: U01RSKN831D
+  jaronoff97: {}
+  jaydeluca: {}
+  jerbly: {}
+  jhalliday: {}
+  jkwatson: {}
   jmacd:
     name: Joshua MacDonald
     company: Microsoft
     slackMemberId: U083W33S01F
+  jmw51798: {}
+  joaopgrassi: {}
+  joaquin-diaz: {}
+  johannaojeling: {}
   jpkrohling:
     name: Juraci Paixão Kröhling
     company: OllyGarden
@@ -147,13 +218,24 @@ people:
     company: Google
     slackMemberId: U01KV42PNBT
     termEnd: October 2028
+  julianocosta89: {}
+  kakkoyun: {}
+  kamphaus: {}
+  katzchang: {}
+  kaylareopelle: {}
+  kmos: {}
+  kohbis: {}
+  lalitb: {}
   laurit:
     name: Lauri Tulmin
     slackMemberId: U01SV0Z6VBQ
+  legendecas: {}
   lmolkova:
     name: Liudmila Molkova
     company: Google
     slackMemberId: U025870USUV
+  lquerel: {}
+  lucacavenaghi97: {}
   lzchen:
     name: Leighton Chen
     company: Microsoft
@@ -162,28 +244,54 @@ people:
     name: Marc Alff
     company: Oracle
     slackMemberId: U03EQ67GS9Y
+  mariomac: {}
+  martincostello: {}
+  martinkuba: {}
   maryliag:
     name: Marylia Gutierrez
     company: Grafana Labs
     slackMemberId: U06N3QB9K1T
     termEnd: October 2027
+  michaelbushe: {}
+  mmanciop: {}
+  mmat11: {}
+  mowies: {}
   mtwo:
     name: Morgan McLean
     company: Splunk
     slackMemberId: U01EQLNMMHU
+  mwear: {}
   mx-psi:
     name: Pablo Baeyens
     company: Datadog
     slackMemberId: U01N232463G
     termEnd: October 2028
+  nachoBonafonte: {}
+  nrcventura: {}
+  overbalance: {}
+  pavolloffay: {}
+  pdelewski: {}
   pellared:
     name: Robert Pająk
     company: Splunk
     slackMemberId: U01N7C6V8EN
+  pichlermarc: {}
+  ps48: {}
+  rafaelroquetto: {}
+  rajkumar-rangaraj: {}
+  ralf0131: {}
+  reese-lee: {}
   reyang:
     name: Reiley Yang
     company: Microsoft
     slackMemberId: U01NA9DUCLT
+  robbkidd: {}
+  robert-northmind: {}
+  robertlaurin: {}
+  rrschulze: {}
+  scottgerring: {}
+  serkan-ozal: {}
+  sjs994: {}
   songy23:
     name: Yang Song
     company: Datadog
@@ -193,11 +301,14 @@ people:
     company: Bronto
     slackMemberId: U01V5PFBBAQ
     termEnd: October 2027
+  swiatekm: {}
   tedsuo:
     name: Ted Young
     company: Grafana Labs
     slackMemberId: U08GBG57W75
     termEnd: October 2027
+  thompson-tomo: {}
+  tiffany76: {}
   tigrannajaryan:
     name: Tigran Najaryan
     company: Splunk
@@ -215,3 +326,17 @@ people:
     name: Tristan Sloughter
     company: MyDecisiveAI
     slackMemberId: U01EJUHUSG2
+  txabman42: {}
+  tylerbenson: {}
+  utpilla: {}
+  vitorvasc: {}
+  wolfgangcodes: {}
+  wpessers: {}
+  x1unix: {}
+  xrmx: {}
+  xuan-cao-swi: {}
+  y1yang0: {}
+  ymotongpoo: {}
+  yonch: {}
+  yordis: {}
+  zacharycmontoya: {}
