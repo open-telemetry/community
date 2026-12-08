@@ -12,12 +12,19 @@ in the list of past meetings.
 
 ## Request a recording edit or removal
 
-1. Sign in to [LFX](https://app.lfx.dev/meetings). Under **Meetings > Past**, open the
-   specific occurrence, not just the recurring meeting series.
-2. Open the support chat bubble in the bottom-right corner of the meeting page.
-   Include the project name (OpenTelemetry), the meeting name, date, and link,
-   and whether you want the recording trimmed or deleted. For a trim, include
-   the affected timestamps if known.
+Members of OpenTelemetry's
+[Governance Committee](../community-members.md#governance-committee) and
+[Technical Committee](../community-members.md#technical-committee) have the
+[**Manage** role in LFX](https://app.lfx.dev/docs/permissions#open-the-permissions-page)
+and can request recording removal from LFX Support. If you don't have that role,
+ask your GC liaison to submit the request.
+
+1. Follow the LFX instructions to
+   [find a past meeting](https://app.lfx.dev/docs/meetings/past-meetings#find-a-past-meeting).
+   Open the specific occurrence, not just the recurring meeting series.
+2. Open the LFX Support chat. Include the project name (OpenTelemetry), the
+   meeting name, date, and link, and whether you want the recording trimmed or
+   deleted. For a trim, include the affected timestamps if known.
 3. You may need to ask the bot to connect you with a support agent.
 
 If the transcript or AI summary contains sensitive information, ask LFX Support
