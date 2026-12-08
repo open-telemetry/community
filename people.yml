@@ -184,7 +184,10 @@ people:
   fabled: {}
   fbogsany: {}
   felixge: {}
-  florianl: {}
+  florianl:
+    name: Florian Lehner
+    company: Datadog
+    slackMemberId: U03HTG93DM5
   fractalwrench: {}
   frzifus: {}
   grcevski: {}
