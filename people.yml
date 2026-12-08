@@ -113,7 +113,10 @@ people:
     slackMemberId: UDZA7D6AZ
     termEnd: October 2027
   avillela: {}
-  basti1302: {}
+  basti1302:
+    name: Bastian Krol
+    company: Dash0
+    slackMemberId: U03P32W8S72
   bidetofevil: {}
   bjandras: {}
   bobstrecansky: {}
