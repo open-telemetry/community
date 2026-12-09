@@ -68,7 +68,9 @@ people:
     slackMemberId: U01N9F13ERG
   Msksgm: {}
   NameHaibinZhang: {}
-  Nevay: {}
+  Nevay:
+    name: Tobias Bachert
+    slackMemberId: U03FP0M8QGH
   NimrodAvni78: {}
   Oberon00:
     name: Christian Neumüller
