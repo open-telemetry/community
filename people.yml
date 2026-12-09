@@ -292,7 +292,10 @@ people:
     slackMemberId: U01N232463G
     termEnd: October 2028
   nachoBonafonte: {}
-  nrcventura: {}
+  nrcventura:
+    name: Chris Ventura
+    company: New Relic
+    slackMemberId: U01NGU21FHS
   overbalance:
     name: Jared Freeze
     company: Palo Alto Networks
