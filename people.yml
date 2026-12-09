@@ -92,7 +92,9 @@ people:
     name: Alolita Sharma
     company: Apple
     slackMemberId: U01J8KALC4F
-  amazingakai: {}
+  amazingakai:
+    name: Azhar Momin
+    slackMemberId: U09SWSNUSPQ
   amy-super: {}
   andrzej-stencel:
     name: Andrzej Stencel
