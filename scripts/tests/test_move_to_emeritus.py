@@ -773,7 +773,11 @@ class CreateEmeritusPrsSecurityInsightsTest(unittest.TestCase):
             response.headers = {}
             if method == "GET" and "/issues?" in url:
                 payload = [
-                    {"title": emeritus.ISSUE_TITLE, "number": 1}
+                    {
+                        "title": emeritus.ISSUE_TITLE,
+                        "number": 1,
+                        "user": {"login": "bot"},
+                    }
                 ] if existing_issue else []
             elif method in ("POST", "PATCH") and "/issues" in url:
                 followup_captured.update(data)
