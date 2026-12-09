@@ -132,7 +132,10 @@ people:
     company: Google
     slackMemberId: U047D3ETU8P
   breedx-splk: {}
-  brettmc: {}
+  brettmc:
+    name: Brett McBride
+    company: Deakin University
+    slackMemberId: U02K5E1TA3D
   bryannaegele: {}
   bryce-b: {}
   carlosalberto:
