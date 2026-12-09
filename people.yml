@@ -315,7 +315,10 @@ people:
   ps48: {}
   rafaelroquetto: {}
   rajkumar-rangaraj: {}
-  ralf0131: {}
+  ralf0131:
+    name: Huxing Zhang
+    company: Alibaba Cloud
+    slackMemberId: U057HUSENSG
   reese-lee: {}
   reyang:
     name: Reiley Yang
