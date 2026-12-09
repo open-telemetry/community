@@ -254,7 +254,10 @@ people:
     company: Google
     slackMemberId: U01KV42PNBT
     termEnd: October 2028
-  julianocosta89: {}
+  julianocosta89:
+    name: Juliano Costa
+    company: Dash0
+    slackMemberId: U018XC29PMH
   kakkoyun: {}
   kamphaus: {}
   katzchang: {}
