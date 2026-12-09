@@ -276,7 +276,10 @@ people:
     company: Google
     slackMemberId: U025870USUV
   lquerel: {}
-  lucacavenaghi97: {}
+  lucacavenaghi97:
+    name: Luca Cavenaghi
+    company: Akamas
+    slackMemberId: U0AHPLJEMFE
   lzchen:
     name: Leighton Chen
     company: Microsoft
