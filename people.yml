@@ -280,7 +280,10 @@ people:
   michaelbushe: {}
   mmanciop: {}
   mmat11: {}
-  mowies: {}
+  mowies:
+    name: Moritz Wiesinger
+    company: Dynatrace
+    slackMemberId: U023JD40V4N
   mtwo:
     name: Morgan McLean
     company: Splunk
