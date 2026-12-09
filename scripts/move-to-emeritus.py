@@ -1234,14 +1234,11 @@ def _create_pr(repo, head_owner, branch, base, title, body):
 # security-insights.yml updates
 # ---------------------------------------------------------------------------
 #
-# OSSF Security Insights ships in two schema versions across OTel repos:
-#   - 1.0.0 (opentelemetry-go): flat list of GitHub profile URLs under
-#     project-lifecycle.core-maintainers
-#   - 2.0.0 (dotnet family, demo, helm-charts): structured entries
-#     (name/affiliation/social/primary) under project.administrators and
-#     repository.core-team
-# Edits are surgical (regex-based) so comments, quoting, and key order are
-# preserved — a full YAML parse+dump round-trip would lose formatting.
+# Only OSSF Security Insights 2.0.0 is supported. Structured entries
+# (name/affiliation/social/primary) live under lists like
+# project.administrators and repository.core-team. Edits are surgical
+# (regex-based) so comments, quoting, and key order are preserved — a full
+# YAML parse+dump round-trip would lose formatting.
 
 SECURITY_INSIGHTS_PATHS = (".github/security-insights.yml", "SECURITY-INSIGHTS.yml")
 
@@ -1249,9 +1246,10 @@ SECURITY_INSIGHTS_PATHS = (".github/security-insights.yml", "SECURITY-INSIGHTS.y
 def _fetch_security_insights(repo):
     """Fetch the repo's security-insights.yml if present.
 
-    Returns (content, sha, path, schema_major) or None. A file is only
-    considered valid if it carries a `schema-version:` header — otherwise we
-    skip it so an unrelated file sitting at the same path isn't mutated.
+    Returns (content, sha, path) or None. A file is only considered valid if
+    it carries a `schema-version: 2.*` header — v1 files and files without a
+    schema-version header are skipped so an unrelated file sitting at the
+    same path isn't mutated.
     """
     for path in SECURITY_INSIGHTS_PATHS:
         result = fetch_repo_file(repo, path)
@@ -1259,28 +1257,10 @@ def _fetch_security_insights(repo):
             continue
         content, sha, actual_path = result
         m = re.search(r"schema-version:\s*['\"]?(\d+)\.", content)
-        if m is None:
+        if m is None or int(m.group(1)) != 2:
             continue
-        return content, sha, actual_path, int(m.group(1))
+        return content, sha, actual_path
     return None
-
-
-def _remove_security_insights_entry_v1(content, username):
-    """Remove `- https://github.com/<user>` from a schema-1.0.0 flat list."""
-    pattern = re.compile(
-        rf"^[ \t]*-[ \t]+https?://github\.com/{re.escape(username)}/?[ \t]*\r?\n",
-        re.MULTILINE | re.IGNORECASE,
-    )
-    new_content, n = pattern.subn("", content)
-    return new_content, n > 0
-
-
-# YAML lists that the upstream OSSF Security Insights 2.0.0 schema requires to
-# be non-empty. If removing all candidate entries would empty one of these, we
-# leave the entries in place so the generated PR doesn't produce a file that
-# violates the schema; the unresolved-user warning in the PR body lets the
-# maintainer handle it manually.
-REQUIRED_NONEMPTY_LISTS_V2 = {"administrators", "core-team"}
 
 
 def _is_structural(line):
@@ -1304,8 +1284,9 @@ def _key_name(stripped_line):
 
 
 def _find_enclosing_list_item(lines, match_i, social_indent):
-    """Return (item_start, item_end, parent_key) for the list item that
+    """Return (item_start, item_end, parent_i) for the list item that
     contains `lines[match_i]`, or None if the match is in a non-list mapping.
+    `parent_i` is the parent key's line index, or None if it is unknown.
 
     - Backward scan stops at mapping boundaries so matches in standalone
       mappings (e.g. vulnerability-reporting.contact) aren't mistaken for the
@@ -1357,7 +1338,7 @@ def _find_enclosing_list_item(lines, match_i, social_indent):
     #   - contents of preceding sibling items (indent > item_indent)
     #   - preceding sibling list items at the same indent
     # Accept indent <= item_indent for indentless sequences.
-    parent_key = None
+    parent_i = None
     j = item_start - 1
     while j >= 0:
         if _is_structural(lines[j]):
@@ -1370,49 +1351,43 @@ def _find_enclosing_list_item(lines, match_i, social_indent):
             if indent == item_indent and stripped.startswith("- "):
                 j -= 1
                 continue
-            if indent <= item_indent:
-                parent_key = _key_name(stripped)
+            if indent <= item_indent and _key_name(stripped) is not None:
+                parent_i = j
             break
         j -= 1
 
-    return (item_start, end, parent_key)
+    return (item_start, end, parent_i)
 
 
-def _count_list_items(lines, parent_key):
-    """Count direct `- ` list items under the first occurrence of `parent_key:`.
+def _count_list_items(lines, parent_i):
+    """Count direct `- ` list items under the parent at `parent_i`.
 
     Tolerates inline comments / CRLF on the key line and recognises indentless
-    sequences (where items are at the same indent as the parent key).
+    sequences (where items are at the same indent as the parent key). Using
+    the line index avoids counting a different list with the same key name.
     """
-    for i, line in enumerate(lines):
-        if not _is_structural(line):
+    line = lines[parent_i]
+    parent_indent = len(line) - len(line.lstrip())
+    item_indent = None
+    count = 0
+    for inner in lines[parent_i + 1:]:
+        if not _is_structural(inner):
             continue
-        stripped = line.lstrip()
-        if _key_name(stripped) != parent_key:
-            continue
-        parent_indent = len(line) - len(stripped)
-        item_indent = None
-        count = 0
-        for j in range(i + 1, len(lines)):
-            inner = lines[j]
-            if not _is_structural(inner):
-                continue
-            inner_stripped = inner.lstrip()
-            ind = len(inner) - len(inner_stripped)
-            # Stop at the next sibling or uncle key (non-list-item at a
-            # non-nested indent). Keep going for indentless-sequence items at
-            # the same indent as the parent.
-            if ind < parent_indent:
-                break
-            if ind <= parent_indent and not inner_stripped.startswith("- "):
-                break
-            if inner_stripped.startswith("- "):
-                if item_indent is None:
-                    item_indent = ind
-                if ind == item_indent:
-                    count += 1
-        return count
-    return 0
+        inner_stripped = inner.lstrip()
+        ind = len(inner) - len(inner_stripped)
+        # Stop at the next sibling or uncle key (non-list-item at a
+        # non-nested indent). Keep going for indentless-sequence items at
+        # the same indent as the parent.
+        if ind < parent_indent:
+            break
+        if ind <= parent_indent and not inner_stripped.startswith("- "):
+            break
+        if inner_stripped.startswith("- "):
+            if item_indent is None:
+                item_indent = ind
+            if ind == item_indent:
+                count += 1
+    return count
 
 
 def _remove_security_insights_entry_v2(content, username):
@@ -1420,10 +1395,12 @@ def _remove_security_insights_entry_v2(content, username):
 
     Works for any 2.0.0 list of entries (administrators, core-team, etc.) by
     locating each matching `social:` line and deleting the enclosing `- ...`
-    block. Skips removals that would:
+    block. Fails closed on removals that would:
     - cross a mapping boundary into an unrelated list item,
-    - leave orphan fields after a comment inside the item, or
-    - empty a schema-required list (administrators, core-team) entirely.
+    - leave orphan fields after a comment inside the item,
+    - empty any list the removal would otherwise leave as a bare null, or
+    - target a list whose parent key can't be reliably identified (anchored
+      or otherwise non-standard).
     Skipped users remain in the file and surface via the unresolved-user
     warning in the PR body.
     """
@@ -1433,7 +1410,7 @@ def _remove_security_insights_entry_v2(content, username):
         re.IGNORECASE,
     )
 
-    # Pass 1: collect candidate (item_start, item_end, parent_key) tuples.
+    # Pass 1: collect candidate (item_start, item_end, parent_i) tuples.
     candidates = []
     for match_i, line in enumerate(lines):
         if not social_re.match(line):
@@ -1447,15 +1424,25 @@ def _remove_security_insights_entry_v2(content, username):
     if not candidates:
         return content, False
 
-    # Pass 2: filter out candidates whose removal would empty a required list.
+    # Pass 2: fail-closed — skip any candidate whose removal would empty a
+    # list, or whose parent list can't be reliably identified. Emptying ANY
+    # YAML sequence leaves a bare `null` value, which may violate the schema
+    # for required contact arrays (administrators, core-team) and is
+    # misleading for optional ones. Let the unresolved-user warning handle
+    # anything we can't safely delete.
     by_parent = {}
-    for idx, (_, _, parent_key) in enumerate(candidates):
-        if parent_key in REQUIRED_NONEMPTY_LISTS_V2:
-            by_parent.setdefault(parent_key, []).append(idx)
+    for idx, (_, _, parent_i) in enumerate(candidates):
+        by_parent.setdefault(parent_i, []).append(idx)
     skip = set()
-    for parent_key, idxs in by_parent.items():
-        total = _count_list_items(lines, parent_key)
-        if total and len(idxs) >= total:
+    for parent_i, idxs in by_parent.items():
+        if parent_i is None:
+            # Couldn't identify the parent key — fail closed.
+            skip.update(idxs)
+            continue
+        total = _count_list_items(lines, parent_i)
+        if total == 0 or len(idxs) >= total:
+            # Couldn't count items, or removal would empty the list — fail
+            # closed and leave the maintainer to resolve by hand.
             skip.update(idxs)
 
     to_apply = [
@@ -1495,8 +1482,41 @@ def _touch_last_updated(content, today_iso=None):
     return _LAST_UPDATED_RE.sub(replace, content, count=1)
 
 
-def _update_security_insights(content, usernames, schema_major, today_iso=None):
-    """Remove each user from a security-insights file.
+def _has_contact_entries_without_social(content):
+    """Return True if the file has any list item that looks like a contact
+    entry (starts with `- name:` or `- affiliation:`) but doesn't carry a
+    GitHub profile URL in its `social:` field. Missing, empty, or other
+    social values can't identify the GitHub member for removal.
+    """
+    lines = content.split("\n")
+    social_re = re.compile(
+        r"social:\s*(['\"]?)https?://github\.com/[A-Za-z0-9-]+/?\1(?:\s+#.*)?\s*",
+        re.IGNORECASE,
+    )
+    for i, line in enumerate(lines):
+        stripped = line.lstrip()
+        if not (stripped.startswith("- name:") or stripped.startswith("- affiliation:")):
+            continue
+        item_indent = len(line) - len(stripped)
+        has_github_profile = False
+        for j in range(i + 1, len(lines)):
+            inner = lines[j]
+            if not _is_structural(inner):
+                continue
+            inner_stripped = inner.lstrip()
+            ind = len(inner) - len(inner_stripped)
+            if ind <= item_indent:
+                break
+            if social_re.fullmatch(inner_stripped):
+                has_github_profile = True
+                break
+        if not has_github_profile:
+            return True
+    return False
+
+
+def _update_security_insights(content, usernames, today_iso=None):
+    """Remove each user from a security-insights 2.0.0 file.
 
     Returns (new_content, unresolved) where `unresolved` is the subset of
     `usernames` whose GitHub URL still appears in the file after removal
@@ -1508,10 +1528,7 @@ def _update_security_insights(content, usernames, schema_major, today_iso=None):
     """
     new_content = content
     for user in usernames:
-        if schema_major == 1:
-            new_content, _ = _remove_security_insights_entry_v1(new_content, user)
-        else:
-            new_content, _ = _remove_security_insights_entry_v2(new_content, user)
+        new_content, _ = _remove_security_insights_entry_v2(new_content, user)
 
     if new_content != content:
         new_content = _touch_last_updated(new_content, today_iso=today_iso)
@@ -1551,7 +1568,9 @@ def _build_pr_body(repo, changes, cutoff, warning=None, security_notes=None):
     body += "\n"
 
     if security_notes:
-        body += "\n".join(security_notes) + "\n\n"
+        # Join with a blank line so adjacent GitHub alert blockquotes
+        # (`[!NOTE]`, `[!WARNING]`) render separately instead of merging.
+        body += "\n\n".join(security_notes) + "\n\n"
 
     body += (
         "> [!IMPORTANT]\n"
@@ -1582,7 +1601,9 @@ def _build_issue_body(changes, security_notes=None):
     body += "\n"
 
     if security_notes:
-        body += "\n".join(security_notes) + "\n\n"
+        # Join with a blank line so adjacent GitHub alert blockquotes
+        # (`[!NOTE]`, `[!WARNING]`) render separately instead of merging.
+        body += "\n\n".join(security_notes) + "\n\n"
 
     body += (
         "> [!IMPORTANT]\n"
@@ -1672,10 +1693,8 @@ def create_emeritus_prs(inactive_report, repo_warnings, cutoff):
         change_users = [user for user, _, _ in changes]
         si_result = _fetch_security_insights(repo)
         if si_result is not None and change_users:
-            si_content, si_sha, si_path, schema_major = si_result
-            new_si, unresolved = _update_security_insights(
-                si_content, change_users, schema_major
-            )
+            si_content, si_sha, si_path = si_result
+            new_si, unresolved = _update_security_insights(si_content, change_users)
             if new_si != si_content:
                 security_update = (new_si, si_sha, si_path)
                 security_notes.append(
@@ -1687,6 +1706,15 @@ def create_emeritus_prs(inactive_report, repo_warnings, cutoff):
                 security_notes.append(
                     f"> [!WARNING]\n> `{si_path}` still references "
                     f"{mentions}. Please update the file manually."
+                )
+            if _has_contact_entries_without_social(si_content):
+                # The file has contact entries without GitHub URLs, so our
+                # social-based removal can't see them. Nudge the maintainer
+                # to double-check by hand.
+                security_notes.append(
+                    f"> [!WARNING]\n> `{si_path}` has contact entries "
+                    "without GitHub profile URLs; manually verify no "
+                    "inactive members remain."
                 )
 
         if document == original_document and security_update is None:
