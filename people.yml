@@ -381,7 +381,10 @@ people:
     name: Denys Sedchenko
     company: Grafana Labs
     slackMemberId: U0ACV6PUKPD
-  xrmx: {}
+  xrmx:
+    name: Riccardo Magliocchetti
+    company: Elastic
+    slackMemberId: U06KESNPFE1
   xuan-cao-swi: {}
   y1yang0: {}
   ymotongpoo: {}
