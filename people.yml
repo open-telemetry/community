@@ -170,7 +170,10 @@ people:
     name: David Ashpole
     company: Google
     slackMemberId: U01BQ0KKLM8
-  david-luna: {}
+  david-luna:
+    name: David Luna
+    company: Elastic
+    slackMembeId: U05LGF1SG56
   dazuma: {}
   dbarker: {}
   didiViking: {}
