@@ -56,7 +56,10 @@ people:
   GregMefford: {}
   JakeDern: {}
   JamieDanielson: {}
-  Kielek: {}
+  Kielek:
+    name: Piotr Kiełkowicz
+    company: Splunk
+    slackMemberId: U02MNCP8M9R
   LikeTheSalad: {}
   MovieStoreGuy:
     name: Sean Marciniak
