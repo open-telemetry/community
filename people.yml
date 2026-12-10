@@ -366,7 +366,10 @@ people:
     slackMemberId: U08GBG57W75
     termEnd: October 2027
   thompson-tomo: {}
-  tiffany76: {}
+  tiffany76:
+    name: Tiffany Hrabusa
+    company: Grafana Labs
+    slackMemberId: U06K6U06MR7
   tigrannajaryan:
     name: Tigran Najaryan
     company: Splunk
