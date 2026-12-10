@@ -202,7 +202,9 @@ people:
     name: Evan Bradley
     company: Dynatrace
     slackMemberId: U03J1P68GPM
-  fabled: {}
+  fabled:
+    name: Timo Teräs
+    slackMemberId: U06N4CT3K9B
   fbogsany: {}
   felixge: {}
   florianl:
