@@ -706,6 +706,121 @@ class SecurityInsightsTest(unittest.TestCase):
         )
         self.assertEqual(["alice"], unresolved)
 
+    def test_v2_ignores_social_match_inside_block_scalar(self):
+        """A `social: https://github.com/alice` sitting inside a block scalar
+        (documentation, not a roster) must not drive deletion of the enclosing
+        sample. The real file has no live Alice entry → no change, no match.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "  comment: |\n"
+            "    Example core-team:\n"
+            "      - name: Alice Example\n"
+            "        social: https://github.com/alice\n"
+            "      - name: Bob Example\n"
+            "        social: https://github.com/bob\n"
+            "project:\n"
+            "  administrators:\n"
+            "    - name: Carol Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/carol\n"
+            "      primary: true\n"
+            "    - name: Dave Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/dave\n"
+            "      primary: false\n"
+        )
+
+        result, changed = emeritus._remove_security_insights_entry_v2(doc, "alice")
+
+        self.assertFalse(changed)
+        self.assertEqual(doc, result)
+        # The block-scalar sample is preserved verbatim.
+        self.assertIn("- name: Alice Example", result)
+        self.assertIn("- name: Bob Example", result)
+
+    def test_v2_keeps_entry_defining_anchor_referenced_elsewhere(self):
+        """Removing an entry declared as `- &alice` would leave any later
+        `*alice` alias dangling. Fail closed so the unresolved-user warning
+        surfaces it.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "project:\n"
+            "  administrators:\n"
+            "    - &alice\n"
+            "      name: Alice Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/alice\n"
+            "      primary: true\n"
+            "    - name: Bob Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/bob\n"
+            "      primary: false\n"
+            "  vulnerability-reporting:\n"
+            "    contacts:\n"
+            "      - *alice\n"
+        )
+
+        result, changed = emeritus._remove_security_insights_entry_v2(doc, "alice")
+
+        # Alice is kept (would orphan *alice), file unchanged.
+        self.assertFalse(changed)
+        self.assertEqual(doc, result)
+
+        # Caller sees Alice flagged as unresolved.
+        _, unresolved = emeritus._update_security_insights(doc, ["alice"])
+        self.assertEqual(["alice"], unresolved)
+
+    def test_v2_removes_entry_with_anchor_that_has_no_alias(self):
+        """An anchor defined but never referenced is safe to remove — nothing
+        would be left dangling.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "project:\n"
+            "  administrators:\n"
+            "    - &alice\n"
+            "      name: Alice Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/alice\n"
+            "      primary: true\n"
+            "    - name: Bob Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/bob\n"
+            "      primary: false\n"
+        )
+
+        result, changed = emeritus._remove_security_insights_entry_v2(doc, "alice")
+
+        self.assertTrue(changed)
+        self.assertNotIn("github.com/alice", result)
+        self.assertIn("github.com/bob", result)
+
+    def test_has_contact_entries_without_social_ignores_block_scalar(self):
+        """`- name:` sitting inside a block scalar is documentation, not a
+        live contact entry — it must not trigger the missing-social warning.
+        """
+        doc = (
+            "header:\n"
+            "  schema-version: 2.0.0\n"
+            "  comment: |\n"
+            "    Example contact format:\n"
+            "      - name: Example Person\n"
+            "        affiliation: Example Corp\n"
+            "project:\n"
+            "  administrators:\n"
+            "    - name: Alice Example\n"
+            "      affiliation: Example Corp\n"
+            "      social: https://github.com/alice\n"
+            "      primary: true\n"
+        )
+
+        self.assertFalse(emeritus._has_contact_entries_without_social(doc))
+
 
 class CreateEmeritusPrsSecurityInsightsTest(unittest.TestCase):
     """Integration tests for `create_emeritus_prs` with a security-insights

@@ -1269,6 +1269,43 @@ def _is_structural(line):
     return bool(stripped) and not stripped.startswith("#")
 
 
+_BLOCK_SCALAR_HEADER_RE = re.compile(
+    r"(?::|^\s*-)\s*[|>][-+]?\d?\s*(?:#.*)?$"
+)
+
+
+def _block_scalar_lines(lines):
+    """Return a set of line indices that lie inside a YAML block scalar
+    (`|` / `>`), so their contents are not mistaken for live YAML structure.
+
+    A block scalar starts at a header like `key: |` (optionally with
+    chomping/indent indicators and an inline comment) or `- |` and includes
+    every following line indented strictly more than the header — blank
+    lines included, since YAML keeps them as scalar content.
+    """
+    inside = set()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if _BLOCK_SCALAR_HEADER_RE.search(line.rstrip()):
+            header_indent = len(line) - len(line.lstrip())
+            i += 1
+            while i < len(lines):
+                inner = lines[i]
+                if inner.strip() == "":
+                    inside.add(i)
+                    i += 1
+                    continue
+                inner_indent = len(inner) - len(inner.lstrip())
+                if inner_indent <= header_indent:
+                    break
+                inside.add(i)
+                i += 1
+            continue
+        i += 1
+    return inside
+
+
 def _key_name(stripped_line):
     """Return the key name if the (left-stripped) line is a mapping key,
     else None. Tolerates trailing CR and inline comments.
@@ -1390,29 +1427,71 @@ def _count_list_items(lines, parent_i):
     return count
 
 
+_ANCHOR_DEF_RE = re.compile(r"&([A-Za-z0-9_-]+)")
+_ANCHOR_ALIAS_RE = re.compile(r"\*([A-Za-z0-9_-]+)")
+
+
+def _item_defines_referenced_anchor(lines, item_start, item_end, block_scalars):
+    """True if `lines[item_start:item_end]` declares a YAML anchor (`&name`)
+    that is referenced by an alias (`*name`) anywhere else outside the item.
+
+    Block-scalar line indices are excluded from both the anchor scan and the
+    alias scan so documentation snippets can't force an over-skip. The scan
+    is conservative: `&`/`*` inside quoted strings will register as an
+    anchor/alias — but the worst case is a skipped removal, which fails
+    closed safely and surfaces via the unresolved-user warning.
+    """
+    defined = set()
+    for i in range(item_start, item_end):
+        if i in block_scalars:
+            continue
+        for m in _ANCHOR_DEF_RE.finditer(lines[i]):
+            defined.add(m.group(1))
+    if not defined:
+        return False
+    for i, line in enumerate(lines):
+        if item_start <= i < item_end:
+            continue
+        if i in block_scalars:
+            continue
+        for m in _ANCHOR_ALIAS_RE.finditer(line):
+            if m.group(1) in defined:
+                return True
+    return False
+
+
 def _remove_security_insights_entry_v2(content, username):
     """Remove a structured list item whose `social:` field matches the user.
 
     Works for any 2.0.0 list of entries (administrators, core-team, etc.) by
     locating each matching `social:` line and deleting the enclosing `- ...`
     block. Fails closed on removals that would:
+    - match content inside a YAML block scalar (documentation, not a roster),
     - cross a mapping boundary into an unrelated list item,
     - leave orphan fields after a comment inside the item,
-    - empty any list the removal would otherwise leave as a bare null, or
+    - empty any list the removal would otherwise leave as a bare null,
     - target a list whose parent key can't be reliably identified (anchored
-      or otherwise non-standard).
+      or otherwise non-standard), or
+    - delete an item that defines a YAML anchor referenced by an alias
+      elsewhere in the file (which would leave a dangling `*name`).
     Skipped users remain in the file and surface via the unresolved-user
     warning in the PR body.
     """
     lines = content.split("\n")
+    block_scalars = _block_scalar_lines(lines)
     social_re = re.compile(
         rf"^\s*social:\s*https?://github\.com/{re.escape(username)}/?\s*$",
         re.IGNORECASE,
     )
 
     # Pass 1: collect candidate (item_start, item_end, parent_i) tuples.
+    # Skip matches inside block scalars so documentation examples (e.g. a
+    # `header.comment: |` showing a sample core-team) can't be mistaken for
+    # live contact entries.
     candidates = []
     for match_i, line in enumerate(lines):
+        if match_i in block_scalars:
+            continue
         if not social_re.match(line):
             continue
         social_indent = len(line) - len(line.lstrip())
@@ -1425,11 +1504,12 @@ def _remove_security_insights_entry_v2(content, username):
         return content, False
 
     # Pass 2: fail-closed — skip any candidate whose removal would empty a
-    # list, or whose parent list can't be reliably identified. Emptying ANY
-    # YAML sequence leaves a bare `null` value, which may violate the schema
-    # for required contact arrays (administrators, core-team) and is
-    # misleading for optional ones. Let the unresolved-user warning handle
-    # anything we can't safely delete.
+    # list, whose parent list can't be reliably identified, or whose item
+    # defines a YAML anchor referenced elsewhere. Emptying ANY YAML sequence
+    # leaves a bare `null` value, which may violate the schema for required
+    # contact arrays (administrators, core-team) and is misleading for
+    # optional ones. Let the unresolved-user warning handle anything we
+    # can't safely delete.
     by_parent = {}
     for idx, (_, _, parent_i) in enumerate(candidates):
         by_parent.setdefault(parent_i, []).append(idx)
@@ -1444,6 +1524,11 @@ def _remove_security_insights_entry_v2(content, username):
             # Couldn't count items, or removal would empty the list — fail
             # closed and leave the maintainer to resolve by hand.
             skip.update(idxs)
+    for idx, (item_start, item_end, _) in enumerate(candidates):
+        if idx in skip:
+            continue
+        if _item_defines_referenced_anchor(lines, item_start, item_end, block_scalars):
+            skip.add(idx)
 
     to_apply = [
         (start, end)
@@ -1487,19 +1572,28 @@ def _has_contact_entries_without_social(content):
     entry (starts with `- name:` or `- affiliation:`) but doesn't carry a
     GitHub profile URL in its `social:` field. Missing, empty, or other
     social values can't identify the GitHub member for removal.
+
+    Lines inside YAML block scalars are ignored, so documentation snippets
+    (e.g. a `header.comment: |` showing a sample roster) don't trigger a
+    spurious warning.
     """
     lines = content.split("\n")
+    block_scalars = _block_scalar_lines(lines)
     social_re = re.compile(
         r"social:\s*(['\"]?)https?://github\.com/[A-Za-z0-9-]+/?\1(?:\s+#.*)?\s*",
         re.IGNORECASE,
     )
     for i, line in enumerate(lines):
+        if i in block_scalars:
+            continue
         stripped = line.lstrip()
         if not (stripped.startswith("- name:") or stripped.startswith("- affiliation:")):
             continue
         item_indent = len(line) - len(stripped)
         has_github_profile = False
         for j in range(i + 1, len(lines)):
+            if j in block_scalars:
+                continue
             inner = lines[j]
             if not _is_structural(inner):
                 continue
