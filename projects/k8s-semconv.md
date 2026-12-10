@@ -72,7 +72,7 @@ and it should be relatively short we only need to update conformance to the spec
 
 **Domain Experts:**
 
-- @dmitryax (Splunk/Cisco)
+- @dmitryax (ResolveAI)
 - @TylerHelmuth (Grafana Labs)
 - @rogercoll (Elastic)
 - @jaronoff97 (Lightstep)
@@ -95,7 +95,7 @@ and it should be relatively short we only need to update conformance to the spec
 
 **Collector's components code-owners:**
 
-- @dmitryax (Splunk/Cisco)
+- @dmitryax (ResolveAI)
 - @TylerHelmuth (Grafana Labs)
 - @povilasv (Coralogix)
 - @ChrsMark (Elastic)

@@ -96,7 +96,7 @@ Engineers willing to write prototypes and contribute:
 - Go - Tigran Najaryan, Tyler Yahn (maintainer)
 - Java - Josh Suereth, Jack Berg (maintainer)
 - Rust - Josh Suereth
-- Collector - Tigran Najaryan, Bogdan Drutu (maintainer), Dmitrii Anoshin (maintainer).
+- Collector - Tigran Najaryan, Bogdan Drutu (maintainer), Dmitry Anoshin (maintainer).
 
 ## Meeting Times
 Once a project is started, the SIG should meet regularly for discussion. These meeting times should be posted on the OpenTelemetry public calendar.
