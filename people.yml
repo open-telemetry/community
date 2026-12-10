@@ -179,7 +179,10 @@ people:
   dazuma: {}
   dbarker: {}
   didiViking: {}
-  dmathieu: {}
+  dmathieu:
+    name: Damien Mathieu
+    company: Elastic
+    slackMemberId: UNYKA5GGL
   dmitryax:
     name: Dmitry Anoshin
     company: Splunk
