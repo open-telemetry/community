@@ -112,6 +112,7 @@ repository](https://github.com/cncf/artwork/tree/master/projects/opentelemetry).
 ## How to
 
 - [Get access and manage meetings](docs/how-to-handle-public-calendar.md).
+- [Request a meeting recording edit or removal](docs/how-meeting-recordings-upload-works.md#request-a-recording-edit-or-removal).
 - [Request GitHub extension or create a bit](docs/using-github-extensions.md).
 - [Configure new repository](docs/how-to-configure-new-repository.md): listing settings TC members set when creating the new repository.
 
