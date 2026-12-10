@@ -1253,10 +1253,422 @@ def _create_pr(repo, head_owner, branch, base, title, body):
 
 
 # ---------------------------------------------------------------------------
+# security-insights.yml updates
+# ---------------------------------------------------------------------------
+#
+# Only OSSF Security Insights 2.0.0 is supported. Structured entries
+# (name/affiliation/social/primary) live under lists like
+# project.administrators and repository.core-team. Edits are surgical
+# (regex-based) so comments, quoting, and key order are preserved — a full
+# YAML parse+dump round-trip would lose formatting.
+
+SECURITY_INSIGHTS_PATHS = (".github/security-insights.yml", "SECURITY-INSIGHTS.yml")
+
+
+def _fetch_security_insights(repo):
+    """Fetch the repo's security-insights.yml if present.
+
+    Returns (content, sha, path) or None. A file is only considered valid if
+    it carries a `schema-version: 2.*` header — v1 files and files without a
+    schema-version header are skipped so an unrelated file sitting at the
+    same path isn't mutated.
+    """
+    for path in SECURITY_INSIGHTS_PATHS:
+        result = fetch_repo_file(repo, path)
+        if result is None:
+            continue
+        content, sha, actual_path = result
+        m = re.search(r"schema-version:\s*['\"]?(\d+)\.", content)
+        if m is None or int(m.group(1)) != 2:
+            continue
+        return content, sha, actual_path
+    return None
+
+
+def _is_structural(line):
+    """True if the line carries YAML structure (not blank, not a comment)."""
+    stripped = line.lstrip()
+    return bool(stripped) and not stripped.startswith("#")
+
+
+_BLOCK_SCALAR_HEADER_RE = re.compile(
+    r"(?::|^\s*-)\s*[|>][-+]?\d?\s*(?:#.*)?$"
+)
+
+
+def _block_scalar_lines(lines):
+    """Return a set of line indices that lie inside a YAML block scalar
+    (`|` / `>`), so their contents are not mistaken for live YAML structure.
+
+    A block scalar starts at a header like `key: |` (optionally with
+    chomping/indent indicators and an inline comment) or `- |` and includes
+    every following line indented strictly more than the header — blank
+    lines included, since YAML keeps them as scalar content.
+    """
+    inside = set()
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if _BLOCK_SCALAR_HEADER_RE.search(line.rstrip()):
+            header_indent = len(line) - len(line.lstrip())
+            i += 1
+            while i < len(lines):
+                inner = lines[i]
+                if inner.strip() == "":
+                    inside.add(i)
+                    i += 1
+                    continue
+                inner_indent = len(inner) - len(inner.lstrip())
+                if inner_indent <= header_indent:
+                    break
+                inside.add(i)
+                i += 1
+            continue
+        i += 1
+    return inside
+
+
+def _key_name(stripped_line):
+    """Return the key name if the (left-stripped) line is a mapping key,
+    else None. Tolerates trailing CR and inline comments.
+
+    `"administrators: # owners\\r" -> "administrators"`
+    `"- name: Alice"              -> None`  (list item, not a key line)
+    """
+    # Strip trailing CRLF + inline comments before checking for ':'.
+    before_comment = stripped_line.rstrip().split("#", 1)[0].rstrip()
+    if not before_comment.endswith(":"):
+        return None
+    return before_comment[:-1].strip()
+
+
+def _find_enclosing_list_item(lines, match_i, social_indent):
+    """Return (item_start, item_end, parent_i) for the list item that
+    contains `lines[match_i]`, or None if the match is in a non-list mapping.
+    `parent_i` is the parent key's line index, or None if it is unknown.
+
+    - Backward scan stops at mapping boundaries so matches in standalone
+      mappings (e.g. vulnerability-reporting.contact) aren't mistaken for the
+      preceding list item.
+    - Forward scan skips comment lines so a comment at or shallower than the
+      item's indent doesn't end the item early.
+    - Parent lookup tolerates inline comments / CRLF on the key line and
+      recognises indentless sequences (parent at the same indent as items).
+    """
+    # Walk backward to the enclosing "- " item. Stop at mapping boundaries.
+    item_start = None
+    i = match_i
+    while i > 0:
+        if _is_structural(lines[i]):
+            s = lines[i]
+            stripped = s.lstrip()
+            indent = len(s) - len(stripped)
+            if stripped.startswith("- "):
+                if indent < social_indent:
+                    item_start = i
+                    break
+            elif indent < social_indent:
+                # Walked out of the item into a shallower mapping key —
+                # the social: match is a standalone field, not a list item.
+                return None
+        i -= 1
+    if item_start is None:
+        return None
+
+    item_indent = len(lines[item_start]) - len(lines[item_start].lstrip())
+
+    # Walk forward to the next line (ignoring blanks and comments) whose
+    # indent is at or shallower than the item's.
+    end = match_i + 1
+    while end < len(lines):
+        s = lines[end]
+        if s.strip() == "" or s.lstrip().startswith("#"):
+            end += 1
+            continue
+        nxt_indent = len(s) - len(s.lstrip())
+        if nxt_indent <= item_indent:
+            break
+        end += 1
+    # Don't absorb trailing blank/comment lines — they belong to the next item.
+    while end > match_i + 1 and not _is_structural(lines[end - 1]):
+        end -= 1
+
+    # Walk back from item_start to find the parent key line. Skip:
+    #   - contents of preceding sibling items (indent > item_indent)
+    #   - preceding sibling list items at the same indent
+    # Accept indent <= item_indent for indentless sequences.
+    parent_i = None
+    j = item_start - 1
+    while j >= 0:
+        if _is_structural(lines[j]):
+            s = lines[j]
+            stripped = s.lstrip()
+            indent = len(s) - len(stripped)
+            if indent > item_indent:
+                j -= 1
+                continue
+            if indent == item_indent and stripped.startswith("- "):
+                j -= 1
+                continue
+            if indent <= item_indent and _key_name(stripped) is not None:
+                parent_i = j
+            break
+        j -= 1
+
+    return (item_start, end, parent_i)
+
+
+def _count_list_items(lines, parent_i):
+    """Count direct `- ` list items under the parent at `parent_i`.
+
+    Tolerates inline comments / CRLF on the key line and recognises indentless
+    sequences (where items are at the same indent as the parent key). Using
+    the line index avoids counting a different list with the same key name.
+    """
+    line = lines[parent_i]
+    parent_indent = len(line) - len(line.lstrip())
+    item_indent = None
+    count = 0
+    for inner in lines[parent_i + 1:]:
+        if not _is_structural(inner):
+            continue
+        inner_stripped = inner.lstrip()
+        ind = len(inner) - len(inner_stripped)
+        # Stop at the next sibling or uncle key (non-list-item at a
+        # non-nested indent). Keep going for indentless-sequence items at
+        # the same indent as the parent.
+        if ind < parent_indent:
+            break
+        if ind <= parent_indent and not inner_stripped.startswith("- "):
+            break
+        if inner_stripped.startswith("- "):
+            if item_indent is None:
+                item_indent = ind
+            if ind == item_indent:
+                count += 1
+    return count
+
+
+_ANCHOR_DEF_RE = re.compile(r"&([A-Za-z0-9_-]+)")
+_ANCHOR_ALIAS_RE = re.compile(r"\*([A-Za-z0-9_-]+)")
+
+
+def _item_defines_referenced_anchor(lines, item_start, item_end, block_scalars):
+    """True if `lines[item_start:item_end]` declares a YAML anchor (`&name`)
+    that is referenced by an alias (`*name`) anywhere else outside the item.
+
+    Block-scalar line indices are excluded from both the anchor scan and the
+    alias scan so documentation snippets can't force an over-skip. The scan
+    is conservative: `&`/`*` inside quoted strings will register as an
+    anchor/alias — but the worst case is a skipped removal, which fails
+    closed safely and surfaces via the unresolved-user warning.
+    """
+    defined = set()
+    for i in range(item_start, item_end):
+        if i in block_scalars:
+            continue
+        for m in _ANCHOR_DEF_RE.finditer(lines[i]):
+            defined.add(m.group(1))
+    if not defined:
+        return False
+    for i, line in enumerate(lines):
+        if item_start <= i < item_end:
+            continue
+        if i in block_scalars:
+            continue
+        for m in _ANCHOR_ALIAS_RE.finditer(line):
+            if m.group(1) in defined:
+                return True
+    return False
+
+
+def _remove_security_insights_entry_v2(content, username):
+    """Remove a structured list item whose `social:` field matches the user.
+
+    Works for any 2.0.0 list of entries (administrators, core-team, etc.) by
+    locating each matching `social:` line and deleting the enclosing `- ...`
+    block. Fails closed on removals that would:
+    - match content inside a YAML block scalar (documentation, not a roster),
+    - cross a mapping boundary into an unrelated list item,
+    - leave orphan fields after a comment inside the item,
+    - empty any list the removal would otherwise leave as a bare null,
+    - target a list whose parent key can't be reliably identified (anchored
+      or otherwise non-standard), or
+    - delete an item that defines a YAML anchor referenced by an alias
+      elsewhere in the file (which would leave a dangling `*name`).
+    Skipped users remain in the file and surface via the unresolved-user
+    warning in the PR body.
+    """
+    lines = content.split("\n")
+    block_scalars = _block_scalar_lines(lines)
+    social_re = re.compile(
+        rf"^\s*social:\s*https?://github\.com/{re.escape(username)}/?\s*$",
+        re.IGNORECASE,
+    )
+
+    # Pass 1: collect candidate (item_start, item_end, parent_i) tuples.
+    # Skip matches inside block scalars so documentation examples (e.g. a
+    # `header.comment: |` showing a sample core-team) can't be mistaken for
+    # live contact entries.
+    candidates = []
+    for match_i, line in enumerate(lines):
+        if match_i in block_scalars:
+            continue
+        if not social_re.match(line):
+            continue
+        social_indent = len(line) - len(line.lstrip())
+        info = _find_enclosing_list_item(lines, match_i, social_indent)
+        if info is None:
+            continue  # standalone mapping — leave it; unresolved warning handles it.
+        candidates.append(info)
+
+    if not candidates:
+        return content, False
+
+    # Pass 2: fail-closed — skip any candidate whose removal would empty a
+    # list, whose parent list can't be reliably identified, or whose item
+    # defines a YAML anchor referenced elsewhere. Emptying ANY YAML sequence
+    # leaves a bare `null` value, which may violate the schema for required
+    # contact arrays (administrators, core-team) and is misleading for
+    # optional ones. Let the unresolved-user warning handle anything we
+    # can't safely delete.
+    by_parent = {}
+    for idx, (_, _, parent_i) in enumerate(candidates):
+        by_parent.setdefault(parent_i, []).append(idx)
+    skip = set()
+    for parent_i, idxs in by_parent.items():
+        if parent_i is None:
+            # Couldn't identify the parent key — fail closed.
+            skip.update(idxs)
+            continue
+        total = _count_list_items(lines, parent_i)
+        if total == 0 or len(idxs) >= total:
+            # Couldn't count items, or removal would empty the list — fail
+            # closed and leave the maintainer to resolve by hand.
+            skip.update(idxs)
+    for idx, (item_start, item_end, _) in enumerate(candidates):
+        if idx in skip:
+            continue
+        if _item_defines_referenced_anchor(lines, item_start, item_end, block_scalars):
+            skip.add(idx)
+
+    to_apply = [
+        (start, end)
+        for idx, (start, end, _) in enumerate(candidates)
+        if idx not in skip
+    ]
+    if not to_apply:
+        return content, False
+
+    # Pass 3: delete in reverse-start order so earlier indices stay valid.
+    for start, end in sorted(to_apply, key=lambda se: -se[0]):
+        del lines[start:end]
+    return "\n".join(lines), True
+
+
+_LAST_UPDATED_RE = re.compile(
+    r"^(\s*last-updated:\s*)(['\"]?)([^\s'\"#]+)\2",
+    re.MULTILINE,
+)
+
+
+def _touch_last_updated(content, today_iso=None):
+    """Update the first `last-updated:` line to `today_iso` (UTC date).
+
+    Preserves quote style (single, double, or unquoted). Leaves
+    `last-reviewed:` and any other fields untouched. Returns content unchanged
+    if no `last-updated:` line exists.
+    """
+    if today_iso is None:
+        today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    def replace(m):
+        prefix, quote, _old = m.group(1), m.group(2) or "", m.group(3)
+        return f"{prefix}{quote}{today_iso}{quote}"
+
+    return _LAST_UPDATED_RE.sub(replace, content, count=1)
+
+
+def _has_contact_entries_without_social(content):
+    """Return True if the file has any list item that looks like a contact
+    entry (starts with `- name:` or `- affiliation:`) but doesn't carry a
+    GitHub profile URL in its `social:` field. Missing, empty, or other
+    social values can't identify the GitHub member for removal.
+
+    Lines inside YAML block scalars are ignored, so documentation snippets
+    (e.g. a `header.comment: |` showing a sample roster) don't trigger a
+    spurious warning.
+    """
+    lines = content.split("\n")
+    block_scalars = _block_scalar_lines(lines)
+    social_re = re.compile(
+        r"social:\s*(['\"]?)https?://github\.com/[A-Za-z0-9-]+/?\1(?:\s+#.*)?\s*",
+        re.IGNORECASE,
+    )
+    for i, line in enumerate(lines):
+        if i in block_scalars:
+            continue
+        stripped = line.lstrip()
+        if not (stripped.startswith("- name:") or stripped.startswith("- affiliation:")):
+            continue
+        item_indent = len(line) - len(stripped)
+        has_github_profile = False
+        for j in range(i + 1, len(lines)):
+            if j in block_scalars:
+                continue
+            inner = lines[j]
+            if not _is_structural(inner):
+                continue
+            inner_stripped = inner.lstrip()
+            ind = len(inner) - len(inner_stripped)
+            if ind <= item_indent:
+                break
+            if social_re.fullmatch(inner_stripped):
+                has_github_profile = True
+                break
+        if not has_github_profile:
+            return True
+    return False
+
+
+def _update_security_insights(content, usernames, today_iso=None):
+    """Remove each user from a security-insights 2.0.0 file.
+
+    Returns (new_content, unresolved) where `unresolved` is the subset of
+    `usernames` whose GitHub URL still appears in the file after removal
+    (so a maintainer can address it by hand).
+
+    If any user was removed, `header.last-updated` is refreshed to
+    `today_iso` (defaults to today's UTC date). `last-reviewed` is left
+    untouched — this automation is not a review.
+    """
+    new_content = content
+    for user in usernames:
+        new_content, _ = _remove_security_insights_entry_v2(new_content, user)
+
+    if new_content != content:
+        new_content = _touch_last_updated(new_content, today_iso=today_iso)
+
+    unresolved = []
+    for user in usernames:
+        # Use a negative lookahead instead of \b so a remaining URL like
+        # ".../alice-other" doesn't flag a successfully-removed `alice` as
+        # unresolved. GitHub usernames use [A-Za-z0-9-].
+        still_there = re.search(
+            rf"github\.com/{re.escape(user)}(?![A-Za-z0-9-])",
+            new_content,
+            re.IGNORECASE,
+        )
+        if still_there:
+            unresolved.append(user)
+    return new_content, unresolved
+
+
+# ---------------------------------------------------------------------------
 # Orchestration: process repos and open PRs
 # ---------------------------------------------------------------------------
 
-def _build_pr_body(repo, changes, cutoff, warning=None):
+def _build_pr_body(repo, changes, cutoff, warning=None, security_notes=None):
     """Build the PR body markdown for a repo."""
     body = "## Move inactive members to emeritus\n\n"
     if warning:
@@ -1270,6 +1682,11 @@ def _build_pr_body(repo, changes, cutoff, warning=None):
         teams_str = ", ".join(teams)
         body += f"- @{user} ({role_label}, Remove from team(s): {teams_str})\n"
     body += "\n"
+
+    if security_notes:
+        # Join with a blank line so adjacent GitHub alert blockquotes
+        # (`[!NOTE]`, `[!WARNING]`) render separately instead of merging.
+        body += "\n\n".join(security_notes) + "\n\n"
 
     body += (
         "> [!IMPORTANT]\n"
@@ -1287,7 +1704,7 @@ def _build_pr_body(repo, changes, cutoff, warning=None):
     return body
 
 
-def _build_issue_body(changes):
+def _build_issue_body(changes, security_notes=None):
     """Build the issue body for the follow-up cleanup issue."""
     body = "## Remove inactive members from teams and channels\n\n"
     body += (
@@ -1298,6 +1715,12 @@ def _build_issue_body(changes):
         teams_str = ", ".join(teams)
         body += f"- @{user} ({role_label}, Remove from team(s): {teams_str})\n"
     body += "\n"
+
+    if security_notes:
+        # Join with a blank line so adjacent GitHub alert blockquotes
+        # (`[!NOTE]`, `[!WARNING]`) render separately instead of merging.
+        body += "\n\n".join(security_notes) + "\n\n"
+
     body += (
         "> [!IMPORTANT]\n"
         "> A Maintainer should remove the user(s) from:\n"
@@ -1314,13 +1737,13 @@ def _build_issue_body(changes):
     return body
 
 
-def _create_followup_issue(repo, changes):
+def _create_followup_issue(repo, changes, security_notes=None):
     """Create a follow-up issue when the README is already up to date.
 
     If an open issue with the same title, created by the authenticated user,
     already exists, update its body instead. Returns the issue URL.
     """
-    body = _build_issue_body(changes)
+    body = _build_issue_body(changes, security_notes=security_notes)
     issues_url = f"{REST_API}/repos/{ORG}/{repo}/issues"
     issue_owner = _get_fork_owner()
 
@@ -1387,11 +1810,43 @@ def create_emeritus_prs(inactive_report, repo_warnings, cutoff):
                 f"{file_path}, skipping."
             )
 
-        if document == original_document:
+        # Also apply removals to security-insights.yml if the repo has one.
+        security_update = None  # (new_content, sha, path) if a commit is needed
+        security_notes = []
+        change_users = [user for user, _, _ in changes]
+        si_result = _fetch_security_insights(repo)
+        if si_result is not None and change_users:
+            si_content, si_sha, si_path = si_result
+            new_si, unresolved = _update_security_insights(si_content, change_users)
+            if new_si != si_content:
+                security_update = (new_si, si_sha, si_path)
+                security_notes.append(
+                    f"> [!NOTE]\n> `{si_path}` was also updated to remove the "
+                    "above member(s)."
+                )
+            if unresolved:
+                mentions = ", ".join("@" + u for u in unresolved)
+                security_notes.append(
+                    f"> [!WARNING]\n> `{si_path}` still references "
+                    f"{mentions}. Please update the file manually."
+                )
+            if _has_contact_entries_without_social(si_content):
+                # The file has contact entries without GitHub URLs, so our
+                # social-based removal can't see them. Nudge the maintainer
+                # to double-check by hand.
+                security_notes.append(
+                    f"> [!WARNING]\n> `{si_path}` has contact entries "
+                    "without GitHub profile URLs; manually verify no "
+                    "inactive members remain."
+                )
+
+        if document == original_document and security_update is None:
             print(f"  No {file_path} changes needed.")
             if changes:
                 try:
-                    issue_url = _create_followup_issue(repo, changes)
+                    issue_url = _create_followup_issue(
+                        repo, changes, security_notes=security_notes or None
+                    )
                     print(f"  Issue: {issue_url}")
                 except Exception as e:
                     print(f"  ERROR creating issue for {ORG}/{repo}: {e}", file=sys.stderr)
@@ -1411,17 +1866,29 @@ def create_emeritus_prs(inactive_report, repo_warnings, cutoff):
             except urllib.error.HTTPError as e:
                 print(f"  [WARN] Could not sync fork with upstream: HTTP {e.code}", flush=True)
             _ensure_branch(fork_owner, repo, BRANCH_NAME, base_sha)
-            _update_file(
-                fork_owner, repo, file_path, document, file_sha, BRANCH_NAME,
-                "chore: Move inactive members to emeritus",
-            )
+
+            if document != original_document:
+                _update_file(
+                    fork_owner, repo, file_path, document, file_sha, BRANCH_NAME,
+                    "chore: Move inactive members to emeritus",
+                )
+            if security_update is not None:
+                new_si, si_sha, si_path = security_update
+                _update_file(
+                    fork_owner, repo, si_path, new_si, si_sha, BRANCH_NAME,
+                    "chore: Remove inactive members from security-insights.yml",
+                )
+                print(f"  Updated {si_path}", flush=True)
 
             warning = repo_warnings.get(repo)
             # Strip leading whitespace/WARNING: prefix for cleaner PR body
             if warning:
                 warning = warning.strip().removeprefix("WARNING: ")
 
-            pr_body = _build_pr_body(repo, changes, cutoff, warning)
+            pr_body = _build_pr_body(
+                repo, changes, cutoff, warning,
+                security_notes=security_notes or None,
+            )
             pr_url = _create_pr(
                 repo, fork_owner, BRANCH_NAME, default_branch,
                 "chore: Move inactive members to emeritus",
