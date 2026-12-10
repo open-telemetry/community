@@ -248,7 +248,9 @@ people:
     name: Joaquín Díaz
     company: Palo Alto Networks
     slackMemberId: U090VDURZBL
-  johannaojeling: {}
+  johannaojeling:
+    name: Johanna Öjeling
+    slackMemberId: U0626F4CF54
   jpkrohling:
     name: Juraci Paixão Kröhling
     company: OllyGarden
