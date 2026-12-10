@@ -38,7 +38,9 @@ markdown-link-check:
 
 .PHONY: license-check
 license-check:
-	@licRes=$$(for f in $$(find . -type f \( -iname '*.py' -o -iname '*.sh' \) ! -path '**/third_party/*' ! -path './.git/*' ) ; do \
+	@licRes=$$(for f in $$(find . -type d -name '.venv' -prune -o \
+	           -type f \( -iname '*.py' -o -iname '*.sh' \) \
+	           ! -path '**/third_party/*' ! -path './.git/*' -print); do \
 	           awk '/Copyright The OpenTelemetry Authors|generated|GENERATED/ && NR<=4 { found=1; next } END { if (!found) print FILENAME }' $$f; \
 	   done); \
 	   if [ -n "$${licRes}" ]; then \
