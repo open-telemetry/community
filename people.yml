@@ -90,7 +90,10 @@ people:
     company: Grafana Labs
     slackMemberId: U02U7S9LJCU
   XSAM: {}
-  aabmass: {}
+  aabmass:
+    name: Aaron Abbott
+    company: Google
+    slackMemberId: U01NEM0RHQU
   aalexand: {}
   adrielp: {}
   agagniere: {}
@@ -248,7 +251,9 @@ people:
     name: Joaquín Díaz
     company: Palo Alto Networks
     slackMemberId: U090VDURZBL
-  johannaojeling: {}
+  johannaojeling:
+    name: Johanna Öjeling
+    slackMemberId: U0626F4CF54
   jpkrohling:
     name: Juraci Paixão Kröhling
     company: OllyGarden
@@ -264,7 +269,9 @@ people:
     company: Dash0
     slackMemberId: U018XC29PMH
   kakkoyun: {}
-  kamphaus: {}
+  kamphaus:
+    name: Christophe Kamphaus
+    slackMemberId: U021DHNAG0Y
   katzchang: {}
   kaylareopelle: {}
   kmos: {}
@@ -367,7 +374,10 @@ people:
     slackMemberId: U08GBG57W75
     termEnd: October 2027
   thompson-tomo: {}
-  tiffany76: {}
+  tiffany76:
+    name: Tiffany Hrabusa
+    company: Grafana Labs
+    slackMemberId: U06K6U06MR7
   tigrannajaryan:
     name: Tigran Najaryan
     company: Splunk
