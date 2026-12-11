@@ -15,7 +15,7 @@ import yaml
 
 ORG = "open-telemetry"
 REPOSITORY = f"{ORG}/community"
-PEOPLE_FILE = Path(__file__).resolve().parents[1] / "people.yml"
+PEOPLE_FILE = Path(__file__).resolve().parents[2] / "people.yml"
 BRANCH = "automation/sync-maintainers"
 PR_TITLE = "Add missing maintainers to people.yml"
 

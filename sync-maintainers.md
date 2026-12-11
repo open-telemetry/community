@@ -13,10 +13,13 @@ Like the [move-to-emeritus workflow](.github/workflows/move-to-emeritus.yml), th
 
 ## Running the script locally
 
-To preview missing maintainers locally, install PyYAML and [GitHub CLI](https://cli.github.com/) 2.48.0 or newer, authenticate with permission to read the teams, and run
+To preview missing maintainers locally, install [GitHub CLI](https://cli.github.com/) 2.48.0 or newer, authenticate with permission to read the teams, and run from the repository root:
 
 ```bash
-python scripts/sync-maintainers.py
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r scripts/sync-maintainers/requirements.txt
+python scripts/sync-maintainers/sync-maintainers.py
 ```
 
 Add `--create-pr` to create or update the automated PR instead of previewing.

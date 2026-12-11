@@ -28,9 +28,9 @@ jobs:
           python-version: '3.15'
 
       - name: Install dependencies
-        run: python -m pip install pyyaml
+        run: python -m pip install -r scripts/sync-maintainers/requirements.txt
 
       - name: Find missing maintainers and create PR
-        run: python scripts/sync-maintainers.py --create-pr
+        run: python scripts/sync-maintainers/sync-maintainers.py --create-pr
         env:
           GH_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}
