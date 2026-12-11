@@ -354,7 +354,10 @@ people:
     company: Microsoft
     slackMemberId: U01NA9DUCLT
   robbkidd: {}
-  robert-northmind: {}
+  robert-northmind:
+    name: Robert Magnusson
+    company: Grafana Labs
+    slackMemberId: U08MZ7QCBE0
   robertlaurin: {}
   rrschulze: {}
   scottgerring: {}
