@@ -300,7 +300,10 @@ people:
     name: Marc Alff
     company: Oracle
     slackMemberId: U03EQ67GS9Y
-  mariomac: {}
+  mariomac:
+    name: Mario Macías
+    company: Grafana Labs
+    slackMemberId: U04L31N9ESJ
   martincostello: {}
   martinkuba: {}
   maryliag:
