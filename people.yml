@@ -45,7 +45,10 @@ teams:
   - tsloughter
 people:
   AlexanderWert: {}
-  AndrejKiri: {}
+  AndrejKiri:
+    name: Andrej Kiripolsky
+    company: Grafana Labs
+    slackMemberId: U03LNMXJXB8
   ArielDemarco: {}
   ChrisLightfootWild: {}
   ChrsMark:
