@@ -308,7 +308,10 @@ people:
     name: Mario Macías
     company: Grafana Labs
     slackMemberId: U04L31N9ESJ
-  martincostello: {}
+  martincostello:
+    name: Martin Costello
+    company: Grafana Labs
+    slackMemberId: U08SYTH4DHT
   martinkuba: {}
   maryliag:
     name: Marylia Gutierrez
