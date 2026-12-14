@@ -170,9 +170,10 @@ people:
     name: Mike Dame
     slackMemberId: U018XAA4J2Y
   danielgblanco:
-    name: Daniel Gomez Blanco
+    name: Dan Gomez Blanco
     company: New Relic
     termEnd: October 2028
+    slackMemberId: U01NESZ27TR
   darccio: {}
   dashpole:
     name: David Ashpole
