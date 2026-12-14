@@ -64,7 +64,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-k8s-semconv-sig](https://cloud-native.slack.com/archives/C07Q1L0FGKX)
 - **Roadmap projects:** [Semantic Conventions: K8s roadmap](https://github.com/orgs/open-telemetry/projects/114)
 - **Technical Committee sponsors:** [David Ashpole](https://github.com/dashpole) (leading)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### Semantic Conventions and Instrumentation: GenAI
 
@@ -144,7 +144,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-profiles](https://cloud-native.slack.com/archives/C03J794L0BV)
 - **Repositories:** [open-telemetry/opentelemetry-ebpf-profiler](https://github.com/open-telemetry/opentelemetry-ebpf-profiler)
 - **Technical Committee sponsors:** [Tigran Najaryan](https://github.com/tigrannajaryan) (guiding)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### OpenTelemetry on Mainframes
 
@@ -238,7 +238,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-dotnet-auto-instr](https://cloud-native.slack.com/archives/C01NR1YLSE7)
 - **Repositories:** [open-telemetry/opentelemetry-dotnet-instrumentation](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation)
 - **Technical Committee sponsors:** [Reiley Yang](https://github.com/reyang) (escalating), [Robert Pająk](https://github.com/pellared) (guiding)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### .NET: SDK
 
@@ -248,7 +248,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-dotnet](https://cloud-native.slack.com/archives/C01N3BC2W7Q)
 - **Repositories:** [open-telemetry/opentelemetry-dotnet](https://github.com/open-telemetry/opentelemetry-dotnet), [open-telemetry/opentelemetry-dotnet-contrib](https://github.com/open-telemetry/opentelemetry-dotnet-contrib)
 - **Technical Committee sponsors:** [Reiley Yang](https://github.com/reyang) (escalating)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### Dart and Flutter: SDK
 
@@ -475,7 +475,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Repositories:** [open-telemetry/sig-end-user](https://github.com/open-telemetry/sig-end-user)
 - **Roadmap projects:** [End-User SIG roadmap](https://github.com/orgs/open-telemetry/projects/181)
 - **Technical Committee sponsors:** [Jack Berg](https://github.com/jack-berg) (escalating)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### Security
 

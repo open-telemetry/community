@@ -8,7 +8,7 @@ in alphabetical order:
 
 <!-- gc -->
 - [Austin Parker](https://github.com/austinlparker), Honeycomb, until October 2027
-- [Daniel Gomez Blanco](https://github.com/danielgblanco), New Relic, until October 2028
+- [Dan Gomez Blanco](https://github.com/danielgblanco), New Relic, until October 2028
 - [Josh Suereth](https://github.com/jsuereth), Google, until October 2028
 - [Juraci Paixão Kröhling](https://github.com/jpkrohling), OllyGarden, until October 2027
 - [Marylia Gutierrez](https://github.com/maryliag), Grafana Labs, until October 2027
