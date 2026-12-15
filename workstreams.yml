@@ -811,7 +811,7 @@
       level: escalating
   resources:
   - meeting:
-      schedule: Wednesday at 07:00 PT
+      schedule: Wednesday at 08:00 PT
       calendarInviteGroup: calendar-zig
       gDocNotes: 1ls14-vZdXcR3o_3WiFYwAPGIwjPkRgMsaKsc2ReeWWo
   - slack:
