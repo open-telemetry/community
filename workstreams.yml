@@ -152,8 +152,8 @@
       level: leading
   resources:
   - meeting:
-      schedule: 'General GenAI topics: every Tuesday 9:00 PT, every other Tuesday
-        9:00 UTC+8; agent-related topics: every Monday 9:00 PT'
+      schedule: 'General GenAI topics: every Tuesday 9:00 PT and every Tuesday
+        9:00 UTC+8; stabilization: every Monday, Wednesday, and Friday 12:00 PT'
       calendarInviteGroup: calendar-semconv
       gDocNotes: 1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M
   - slack:
@@ -181,24 +181,6 @@
       name: '#otel-cicd'
       id: C0598R66XAP
   - roadmapProject: 171
-- id: semconv-rpc
-  sigCategory: specification
-  name: 'Semantic Conventions: RPC'
-  parent: semconv-general
-  people:
-  - gcLiaison: trask
-  - tcSponsor:
-      username: lmolkova
-      level: guiding
-  resources:
-  - meeting:
-      schedule: Every other Thursday at 07:30 PT
-      calendarInviteGroup: calendar-semconv
-      gDocNotes: 11AtPWuaNGl2MfhRwgWqNbnjAPtK06jMKWh5-_YbWuHE
-  - slack:
-      name: '#otel-semconv-rpc-stability'
-      id: C09D3TRKMED
-  - roadmapProject: 161
 - id: semconv-service-deployment
   sigCategory: specification
   name: 'Semantic Conventions: Service and Deployment'
@@ -568,24 +550,6 @@
   - repository: open-telemetry/opentelemetry-go-vanityurls
   - repository: open-telemetry/opentelemetry-proto-go
   - repository: open-telemetry/govanityurls
-- id: go-auto-instr
-  sigCategory: implementation
-  name: 'GoLang: Automatic Instrumentation'
-  parent: none
-  people:
-  - gcLiaison: jpkrohling
-  - tcSponsor:
-      username: dashpole
-      level: escalating
-  resources:
-  - meeting:
-      schedule: Every other Tuesday at 09:30 PT
-      calendarInviteGroup: calendar-go
-      gDocNotes: 1P6am_r_cxCX1HcpDQlznrTrTOvwN2whshL0f58lXSWI
-  - slack:
-      name: '#otel-go-instrumentation'
-      id: C03S01YSAS0
-  - repository: open-telemetry/opentelemetry-go-instrumentation
 - id: go-compile-instr
   sigCategory: implementation
   name: 'GoLang: Compile-Time Instrumentation'

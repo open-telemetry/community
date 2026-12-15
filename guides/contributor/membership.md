@@ -331,6 +331,10 @@ See also the blog post [A day in the life of an OpenTelemetry
 maintainer](https://opentelemetry.io/blog/2025/day-opentelemetry-maintainer/)
 for more details on the day-to-day tasks required of maintainers.
 
+See also [Sync Maintainers](../../sync-maintainers.md) for how missing
+maintainers are automatically added to [`people.yml`](../../people.yml) and
+asked to provide their CNCF Slack member ID (`slackMemberId`).
+
 ### Becoming a Maintainer
 
 Unless stated otherwise in a SIG charter ratified by the Technical Committee,

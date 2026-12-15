@@ -64,11 +64,11 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-k8s-semconv-sig](https://cloud-native.slack.com/archives/C07Q1L0FGKX)
 - **Roadmap projects:** [Semantic Conventions: K8s roadmap](https://github.com/orgs/open-telemetry/projects/114)
 - **Technical Committee sponsors:** [David Ashpole](https://github.com/dashpole) (leading)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### Semantic Conventions and Instrumentation: GenAI
 
-- **Meeting time:** General GenAI topics: every Tuesday 9:00 PT, every other Tuesday 9:00 UTC+8; agent-related topics: every Monday 9:00 PT
+- **Meeting time:** General GenAI topics: every Tuesday 9:00 PT and every Tuesday 9:00 UTC+8; stabilization: every Monday, Wednesday, and Friday 12:00 PT
 - **Meeting notes:** [Google Doc](https://docs.google.com/document/d/1EKIeDgBGXQPGehUigIRLwAUpRGa7-1kXB736EaYuJ2M)
 - **Meeting invites group:** [calendar-semconv](https://groups.google.com/a/opentelemetry.io/g/calendar-semconv)
 - **Slack channel:** [#otel-genai-instrumentation](https://cloud-native.slack.com/archives/C06KR7ARS3X)
@@ -86,16 +86,6 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Roadmap projects:** [Semantic Conventions: CI/CD roadmap](https://github.com/orgs/open-telemetry/projects/171)
 - **Technical Committee sponsors:** [Carlos Alberto Cortez](https://github.com/carlosalberto) (escalating), [Robert Pająk](https://github.com/pellared) (guiding)
 - **Governance Committee liaison:** [Marylia Gutierrez](https://github.com/maryliag)
-
-### Semantic Conventions: RPC
-
-- **Meeting time:** Every other Thursday at 07:30 PT
-- **Meeting notes:** [Google Doc](https://docs.google.com/document/d/11AtPWuaNGl2MfhRwgWqNbnjAPtK06jMKWh5-_YbWuHE)
-- **Meeting invites group:** [calendar-semconv](https://groups.google.com/a/opentelemetry.io/g/calendar-semconv)
-- **Slack channel:** [#otel-semconv-rpc-stability](https://cloud-native.slack.com/archives/C09D3TRKMED)
-- **Roadmap projects:** [Semantic Conventions: RPC roadmap](https://github.com/orgs/open-telemetry/projects/161)
-- **Technical Committee sponsors:** [Liudmila Molkova](https://github.com/lmolkova) (guiding)
-- **Governance Committee liaison:** [Trask Stalnaker](https://github.com/trask)
 
 ### Semantic Conventions: Service and Deployment
 
@@ -154,7 +144,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-profiles](https://cloud-native.slack.com/archives/C03J794L0BV)
 - **Repositories:** [open-telemetry/opentelemetry-ebpf-profiler](https://github.com/open-telemetry/opentelemetry-ebpf-profiler)
 - **Technical Committee sponsors:** [Tigran Najaryan](https://github.com/tigrannajaryan) (guiding)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### OpenTelemetry on Mainframes
 
@@ -248,7 +238,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-dotnet-auto-instr](https://cloud-native.slack.com/archives/C01NR1YLSE7)
 - **Repositories:** [open-telemetry/opentelemetry-dotnet-instrumentation](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation)
 - **Technical Committee sponsors:** [Reiley Yang](https://github.com/reyang) (escalating), [Robert Pająk](https://github.com/pellared) (guiding)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### .NET: SDK
 
@@ -258,7 +248,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Slack channel:** [#otel-dotnet](https://cloud-native.slack.com/archives/C01N3BC2W7Q)
 - **Repositories:** [open-telemetry/opentelemetry-dotnet](https://github.com/open-telemetry/opentelemetry-dotnet), [open-telemetry/opentelemetry-dotnet-contrib](https://github.com/open-telemetry/opentelemetry-dotnet-contrib)
 - **Technical Committee sponsors:** [Reiley Yang](https://github.com/reyang) (escalating)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### Dart and Flutter: SDK
 
@@ -289,16 +279,6 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Repositories:** [open-telemetry/opentelemetry-go](https://github.com/open-telemetry/opentelemetry-go), [open-telemetry/opentelemetry-go-contrib](https://github.com/open-telemetry/opentelemetry-go-contrib), [open-telemetry/opentelemetry-go-build-tools](https://github.com/open-telemetry/opentelemetry-go-build-tools), [open-telemetry/opentelemetry-go-vanityurls](https://github.com/open-telemetry/opentelemetry-go-vanityurls), [open-telemetry/opentelemetry-proto-go](https://github.com/open-telemetry/opentelemetry-proto-go), [open-telemetry/govanityurls](https://github.com/open-telemetry/govanityurls)
 - **Technical Committee sponsors:** [David Ashpole](https://github.com/dashpole) (leading), [Robert Pająk](https://github.com/pellared) (guiding)
 - **Governance Committee liaison:** [Marylia Gutierrez](https://github.com/maryliag)
-
-### GoLang: Automatic Instrumentation
-
-- **Meeting time:** Every other Tuesday at 09:30 PT
-- **Meeting notes:** [Google Doc](https://docs.google.com/document/d/1P6am_r_cxCX1HcpDQlznrTrTOvwN2whshL0f58lXSWI)
-- **Meeting invites group:** [calendar-go](https://groups.google.com/a/opentelemetry.io/g/calendar-go)
-- **Slack channel:** [#otel-go-instrumentation](https://cloud-native.slack.com/archives/C03S01YSAS0)
-- **Repositories:** [open-telemetry/opentelemetry-go-instrumentation](https://github.com/open-telemetry/opentelemetry-go-instrumentation)
-- **Technical Committee sponsors:** [David Ashpole](https://github.com/dashpole) (escalating)
-- **Governance Committee liaison:** [Juraci Paixão Kröhling](https://github.com/jpkrohling)
 
 ### GoLang: Compile-Time Instrumentation
 
@@ -415,7 +395,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 
 ### Zig: SDK
 
-- **Meeting time:** Wednesday at 07:00 PT
+- **Meeting time:** Wednesday at 08:00 PT
 - **Meeting notes:** [Google Doc](https://docs.google.com/document/d/1ls14-vZdXcR3o_3WiFYwAPGIwjPkRgMsaKsc2ReeWWo)
 - **Meeting invites group:** [calendar-zig](https://groups.google.com/a/opentelemetry.io/g/calendar-zig)
 - **Slack channel:** [#otel-zig](https://cloud-native.slack.com/archives/C0B4RTXTBEV)
@@ -505,7 +485,7 @@ This page contains detailed information for all OpenTelemetry Special Interest G
 - **Repositories:** [open-telemetry/sig-end-user](https://github.com/open-telemetry/sig-end-user)
 - **Roadmap projects:** [End-User SIG roadmap](https://github.com/orgs/open-telemetry/projects/181)
 - **Technical Committee sponsors:** [Jack Berg](https://github.com/jack-berg) (escalating)
-- **Governance Committee liaison:** [Daniel Gomez Blanco](https://github.com/danielgblanco)
+- **Governance Committee liaison:** [Dan Gomez Blanco](https://github.com/danielgblanco)
 
 ### Security
 

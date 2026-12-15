@@ -4,7 +4,7 @@
 
 Every OpenTelemetry SIG with its Governance Committee (GC) liaison and Technical Committee (TC) sponsor(s), followed by how many SIGs each GC and TC member is currently responsible for. For full per-SIG details (meetings, Slack, repos), see [sigs.md](./sigs.md).
 
-**61 SIGs** · **9 GC members** with at least one liaison assignment · **10 TC members** with at least one sponsor assignment · **1 SIG** missing a GC liaison · **7 SIGs** missing a TC sponsor
+**59 SIGs** · **9 GC members** with at least one liaison assignment · **10 TC members** with at least one sponsor assignment · **1 SIG** missing a GC liaison · **7 SIGs** missing a TC sponsor
 
 ## GC liaison load
 
@@ -12,12 +12,12 @@ Every OpenTelemetry SIG with its Governance Committee (GC) liaison and Technical
 | --- | --- | --- |
 | [Severin Neumann](https://github.com/svrnm) | 15 | Specification: Entities, C++: SDK, Dart and Flutter: SDK, PHP: SDK, eBPF Instrumentation, Communications (Website, [Documentation](https://opentelemetry.io/docs/), etc.), Bengali (bn), Chinese (zh-CN), French (fr-FR), Japanese (ja-JA), Polish (pl-PL), Portuguese (pt-BR), Romanian (ro-RO), Spanish (es-ES), Ukrainian (uk-UA) |
 | [Ted Young](https://github.com/tedsuo) | 9 | Semantic Conventions and Instrumentation: GenAI, OpAMP, Client Instrumentation, Android: SDK + Automatic Instrumentation, Browser, Packaging, Ruby: SDK, Rust: SDK, Network |
-| [Trask Stalnaker](https://github.com/trask) | 7 | Specification: Logs, Semantic Conventions: General, Semantic Conventions: RPC, Semantic Conventions: Service and Deployment, Arrow, Java: SDK + Instrumentation, Security |
 | [Marylia Gutierrez](https://github.com/maryliag) | 6 | Semantic Conventions: CI/CD, GoLang: SDK, JavaScript: SDK, Python: SDK, Community Demo Application, Contributor Experience |
-| [Daniel Gomez Blanco](https://github.com/danielgblanco) | 5 | Semantic Conventions: K8s, Profiling, .NET: Automatic Instrumentation, .NET: SDK, End-User SIG |
-| [Juraci Paixão Kröhling](https://github.com/jpkrohling) | 5 | Specification: Sampling, GoLang: Automatic Instrumentation, GoLang: Compile-Time Instrumentation, Injector, Kubernetes Operator |
+| [Trask Stalnaker](https://github.com/trask) | 6 | Specification: Logs, Semantic Conventions: General, Semantic Conventions: Service and Deployment, Arrow, Java: SDK + Instrumentation, Security |
+| [Dan Gomez Blanco](https://github.com/danielgblanco) | 5 | Semantic Conventions: K8s, Profiling, .NET: Automatic Instrumentation, .NET: SDK, End-User SIG |
 | [Josh Suereth](https://github.com/jsuereth) | 5 | OpenTelemetry on Mainframes, Kotlin: SDK, Swift: SDK, Zig: SDK, Semantic Conventions: Tooling |
 | [Pablo Baeyens](https://github.com/mx-psi) | 5 | Semantic Conventions: System Metrics, Prometheus Interoperability, Policies, Collector, Kubernetes Helm Charts |
+| [Juraci Paixão Kröhling](https://github.com/jpkrohling) | 4 | Specification: Sampling, GoLang: Compile-Time Instrumentation, Injector, Kubernetes Operator |
 | [Austin Parker](https://github.com/austinlparker) | 3 | Functions as a Service (FAAS), Erlang/Elixir: SDK, Developer Experience |
 
 ## TC sponsor load
@@ -25,9 +25,9 @@ Every OpenTelemetry SIG with its Governance Committee (GC) liaison and Technical
 | TC member | Leading | Guiding | Escalating | No level set | Total |
 | --- | --- | --- | --- | --- | --- |
 | [Reiley Yang](https://github.com/reyang) | 1 | 0 | 8 | 0 | 9 |
-| [David Ashpole](https://github.com/dashpole) | 3 | 1 | 4 | 0 | 8 |
-| [Liudmila Molkova](https://github.com/lmolkova) | 3 | 1 | 4 | 0 | 8 |
 | [Carlos Alberto Cortez](https://github.com/carlosalberto) | 0 | 1 | 6 | 0 | 7 |
+| [David Ashpole](https://github.com/dashpole) | 3 | 1 | 3 | 0 | 7 |
+| [Liudmila Molkova](https://github.com/lmolkova) | 3 | 0 | 4 | 0 | 7 |
 | [Jack Berg](https://github.com/jack-berg) | 1 | 1 | 4 | 0 | 6 |
 | [Robert Pająk](https://github.com/pellared) | 0 | 4 | 2 | 0 | 6 |
 | [Joshua MacDonald](https://github.com/jmacd) | 1 | 2 | 2 | 0 | 5 |
@@ -39,9 +39,9 @@ Every OpenTelemetry SIG with its Governance Committee (GC) liaison and Technical
 <summary>SIGs sponsored, per TC member</summary>
 
 - **[Reiley Yang](https://github.com/reyang)** (9 SIGs): .NET: Automatic Instrumentation, .NET: SDK, C++: SDK, Chinese (zh-CN), Community Demo Application, Python: SDK, Rust: SDK, Security, Swift: SDK
-- **[David Ashpole](https://github.com/dashpole)** (8 SIGs): GoLang: Automatic Instrumentation, GoLang: Compile-Time Instrumentation, GoLang: SDK, Kubernetes Operator, Policies, Prometheus Interoperability, Semantic Conventions: K8s, eBPF Instrumentation
-- **[Liudmila Molkova](https://github.com/lmolkova)** (8 SIGs): Contributor Experience, Developer Experience, Network, Semantic Conventions and Instrumentation: GenAI, Semantic Conventions: General, Semantic Conventions: RPC, Semantic Conventions: Service and Deployment, Semantic Conventions: Tooling
 - **[Carlos Alberto Cortez](https://github.com/carlosalberto)** (7 SIGs): Browser, Client Instrumentation, Dart and Flutter: SDK, Functions as a Service (FAAS), JavaScript: SDK, Kotlin: SDK, Semantic Conventions: CI/CD
+- **[David Ashpole](https://github.com/dashpole)** (7 SIGs): GoLang: Compile-Time Instrumentation, GoLang: SDK, Kubernetes Operator, Policies, Prometheus Interoperability, Semantic Conventions: K8s, eBPF Instrumentation
+- **[Liudmila Molkova](https://github.com/lmolkova)** (7 SIGs): Contributor Experience, Developer Experience, Network, Semantic Conventions and Instrumentation: GenAI, Semantic Conventions: General, Semantic Conventions: Service and Deployment, Semantic Conventions: Tooling
 - **[Jack Berg](https://github.com/jack-berg)** (6 SIGs): Android: SDK + Automatic Instrumentation, Communications (Website, [Documentation](https://opentelemetry.io/docs/), etc.), End-User SIG, Injector, Java: SDK + Instrumentation, PHP: SDK
 - **[Robert Pająk](https://github.com/pellared)** (6 SIGs): .NET: Automatic Instrumentation, GoLang: SDK, OpenTelemetry on Mainframes, Polish (pl-PL), Semantic Conventions: CI/CD, Specification: Logs
 - **[Joshua MacDonald](https://github.com/jmacd)** (5 SIGs): Arrow, Collector, Erlang/Elixir: SDK, Specification: Sampling, Zig: SDK
@@ -55,7 +55,7 @@ _Sponsorship of "Specification: General + OTel Maintainers Sync" is collective a
 
 ## SIG directory
 
-### Specification (18)
+### Specification (17)
 
 | SIG | GC liaison | TC sponsor(s) |
 | --- | --- | --- |
@@ -64,21 +64,20 @@ _Sponsorship of "Specification: General + OTel Maintainers Sync" is collective a
 | Specification: Logs<br><sub>under Specification: General + OTel Maintainers Sync</sub> | [Trask Stalnaker](https://github.com/trask) | [Robert Pająk](https://github.com/pellared) (guiding) |
 | Semantic Conventions: General<br><sub>under Specification: General + OTel Maintainers Sync</sub> | [Trask Stalnaker](https://github.com/trask) | [Armin Ruech](https://github.com/arminru) (leading), [Liudmila Molkova](https://github.com/lmolkova) (leading) |
 | Semantic Conventions: System Metrics<br><sub>under Semantic Conventions: General</sub> | [Pablo Baeyens](https://github.com/mx-psi) | [Alex Boten](https://github.com/codeboten) (escalating) |
-| Semantic Conventions: K8s<br><sub>under Semantic Conventions: General</sub> | [Daniel Gomez Blanco](https://github.com/danielgblanco) | [David Ashpole](https://github.com/dashpole) (leading) |
+| Semantic Conventions: K8s<br><sub>under Semantic Conventions: General</sub> | [Dan Gomez Blanco](https://github.com/danielgblanco) | [David Ashpole](https://github.com/dashpole) (leading) |
 | Semantic Conventions and Instrumentation: GenAI<br><sub>under Semantic Conventions: General</sub> | [Ted Young](https://github.com/tedsuo) | [Liudmila Molkova](https://github.com/lmolkova) (leading) |
 | Semantic Conventions: CI/CD<br><sub>under Semantic Conventions: General</sub> | [Marylia Gutierrez](https://github.com/maryliag) | [Carlos Alberto Cortez](https://github.com/carlosalberto) (escalating), [Robert Pająk](https://github.com/pellared) (guiding) |
-| Semantic Conventions: RPC<br><sub>under Semantic Conventions: General</sub> | [Trask Stalnaker](https://github.com/trask) | [Liudmila Molkova](https://github.com/lmolkova) (guiding) |
 | Semantic Conventions: Service and Deployment<br><sub>under Semantic Conventions: General</sub> | [Trask Stalnaker](https://github.com/trask) | [Liudmila Molkova](https://github.com/lmolkova) (escalating) |
 | Specification: Entities<br><sub>under Specification: General + OTel Maintainers Sync</sub> | [Severin Neumann](https://github.com/svrnm) | [Tigran Najaryan](https://github.com/tigrannajaryan) (guiding) |
 | OpAMP | [Ted Young](https://github.com/tedsuo) | [Tigran Najaryan](https://github.com/tigrannajaryan) (leading) |
 | Prometheus Interoperability | [Pablo Baeyens](https://github.com/mx-psi) | [David Ashpole](https://github.com/dashpole) (leading) |
 | Functions as a Service (FAAS) | [Austin Parker](https://github.com/austinlparker) | [Carlos Alberto Cortez](https://github.com/carlosalberto) (escalating) |
-| Profiling | [Daniel Gomez Blanco](https://github.com/danielgblanco) | [Tigran Najaryan](https://github.com/tigrannajaryan) (guiding) |
+| Profiling | [Dan Gomez Blanco](https://github.com/danielgblanco) | [Tigran Najaryan](https://github.com/tigrannajaryan) (guiding) |
 | OpenTelemetry on Mainframes | [Josh Suereth](https://github.com/jsuereth) | [Robert Pająk](https://github.com/pellared) (escalating) |
 | Client Instrumentation | [Ted Young](https://github.com/tedsuo) | [Carlos Alberto Cortez](https://github.com/carlosalberto) (escalating) |
 | Policies | [Pablo Baeyens](https://github.com/mx-psi) | [David Ashpole](https://github.com/dashpole) (guiding) |
 
-### Implementation (29)
+### Implementation (28)
 
 | SIG | GC liaison | TC sponsor(s) |
 | --- | --- | --- |
@@ -87,12 +86,11 @@ _Sponsorship of "Specification: General + OTel Maintainers Sync" is collective a
 | Browser | [Ted Young](https://github.com/tedsuo) | [Carlos Alberto Cortez](https://github.com/carlosalberto) (escalating) |
 | Collector | [Pablo Baeyens](https://github.com/mx-psi) | [Joshua MacDonald](https://github.com/jmacd) (guiding), [Alex Boten](https://github.com/codeboten) (leading) |
 | C++: SDK | [Severin Neumann](https://github.com/svrnm) | [Reiley Yang](https://github.com/reyang) (escalating) |
-| .NET: Automatic Instrumentation | [Daniel Gomez Blanco](https://github.com/danielgblanco) | [Reiley Yang](https://github.com/reyang) (escalating), [Robert Pająk](https://github.com/pellared) (guiding) |
-| .NET: SDK | [Daniel Gomez Blanco](https://github.com/danielgblanco) | [Reiley Yang](https://github.com/reyang) (escalating) |
+| .NET: Automatic Instrumentation | [Dan Gomez Blanco](https://github.com/danielgblanco) | [Reiley Yang](https://github.com/reyang) (escalating), [Robert Pająk](https://github.com/pellared) (guiding) |
+| .NET: SDK | [Dan Gomez Blanco](https://github.com/danielgblanco) | [Reiley Yang](https://github.com/reyang) (escalating) |
 | Dart and Flutter: SDK | [Severin Neumann](https://github.com/svrnm) | [Carlos Alberto Cortez](https://github.com/carlosalberto) (escalating) |
 | Erlang/Elixir: SDK | [Austin Parker](https://github.com/austinlparker) | [Joshua MacDonald](https://github.com/jmacd) (escalating) |
 | GoLang: SDK | [Marylia Gutierrez](https://github.com/maryliag) | [David Ashpole](https://github.com/dashpole) (leading), [Robert Pająk](https://github.com/pellared) (guiding) |
-| GoLang: Automatic Instrumentation | [Juraci Paixão Kröhling](https://github.com/jpkrohling) | [David Ashpole](https://github.com/dashpole) (escalating) |
 | GoLang: Compile-Time Instrumentation | [Juraci Paixão Kröhling](https://github.com/jpkrohling) | [David Ashpole](https://github.com/dashpole) (escalating) |
 | Injector | [Juraci Paixão Kröhling](https://github.com/jpkrohling) | [Jack Berg](https://github.com/jack-berg) (guiding) |
 | Java: SDK + Instrumentation | [Trask Stalnaker](https://github.com/trask) | [Jack Berg](https://github.com/jack-berg) (leading) |
@@ -117,7 +115,7 @@ _Sponsorship of "Specification: General + OTel Maintainers Sync" is collective a
 | SIG | GC liaison | TC sponsor(s) |
 | --- | --- | --- |
 | Communications (Website, [Documentation](https://opentelemetry.io/docs/), etc.) | [Severin Neumann](https://github.com/svrnm) | [Jack Berg](https://github.com/jack-berg) (escalating) |
-| End-User SIG | [Daniel Gomez Blanco](https://github.com/danielgblanco) | [Jack Berg](https://github.com/jack-berg) (escalating) |
+| End-User SIG | [Dan Gomez Blanco](https://github.com/danielgblanco) | [Jack Berg](https://github.com/jack-berg) (escalating) |
 | Security | [Trask Stalnaker](https://github.com/trask) | [Reiley Yang](https://github.com/reyang) (leading) |
 | Contributor Experience | [Marylia Gutierrez](https://github.com/maryliag) | [Liudmila Molkova](https://github.com/lmolkova) (escalating) |
 | Developer Experience | [Austin Parker](https://github.com/austinlparker) | [Liudmila Molkova](https://github.com/lmolkova) (escalating) |

@@ -25,6 +25,6 @@ jobs:
           python-version: '3.15'
 
       - name: Check activity and create PRs
-        run: python -u scripts/move-to-emeritus.py --create-prs
+        run: python -u scripts/move-to-emeritus/move-to-emeritus.py --create-prs
         env:
           GITHUB_TOKEN: ${{ secrets.OPENTELEMETRYBOT_GITHUB_TOKEN }}

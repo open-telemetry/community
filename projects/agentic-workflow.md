@@ -93,7 +93,7 @@ This effort will be hosted in the existing Collector SIG.
 
 Sponsors for this effort are:
 
-* [@dmitryax](https://github.com/dmitryax) (Splunk)
+* [@dmitryax](https://github.com/dmitryax) (ResolveAI)
 * [@codeboten](https://github.com/codeboten) (Honeycomb)
 
 ### Required staffing

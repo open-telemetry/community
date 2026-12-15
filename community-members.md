@@ -8,7 +8,7 @@ in alphabetical order:
 
 <!-- gc -->
 - [Austin Parker](https://github.com/austinlparker), Honeycomb, until October 2027
-- [Daniel Gomez Blanco](https://github.com/danielgblanco), New Relic, until October 2028
+- [Dan Gomez Blanco](https://github.com/danielgblanco), New Relic, until October 2028
 - [Josh Suereth](https://github.com/jsuereth), Google, until October 2028
 - [Juraci Paixão Kröhling](https://github.com/jpkrohling), OllyGarden, until October 2027
 - [Marylia Gutierrez](https://github.com/maryliag), Grafana Labs, until October 2027
@@ -112,12 +112,6 @@ The [list of active members](https://github.com/open-telemetry/opentelemetry-dot
 Repo: [open-telemetry/opentelemetry-go](https://github.com/open-telemetry/opentelemetry-go)
 
 The list of active members (both "approvers" and "maintainers") for the OpenTelemetry Go API and SDK can be found in the [open-telemetry/opentelemetry-go CONTRIBUTING file](https://github.com/open-telemetry/opentelemetry-go/blob/master/CONTRIBUTING.md#approvers-and-maintainers).
-
-### Golang Auto-Instrumentation
-
-Repo: [open-telemetry/opentelemetry-go-instrumentation](https://github.com/open-telemetry/opentelemetry-go-instrumentation)
-
-The list of active members (both "approvers" and "maintainers") for the OpenTelemetry Go auto-instrumentation can be found in the [open-telemetry/opentelemetry-go-instrumentation CONTRIBUTING file](https://github.com/open-telemetry/opentelemetry-go-instrumentation/blob/main/CONTRIBUTING.md#appovers-and-maintainers).
 
 ### Golang Compile Time Instrumentation
 

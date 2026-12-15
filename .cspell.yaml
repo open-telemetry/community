@@ -5,6 +5,7 @@ ignorePaths:
     "tools/github/*",
     "scripts/**/*.py",
     "scripts/**/*.sh",
+    "**/requirements.txt",
     "workstreams.yml",
     "people.yml",
   ]
@@ -99,12 +100,14 @@ words:
   - NUMA
   - Nale
   - Noirbusson
+  - OBS
   - OCPUs
   - OTAP
   - OTTL
   - Ognibene
   - Olly
   - OpenLIT
+  - openSUSE
   - PATHCONV
   - PECL
   - Packagist
@@ -184,7 +187,7 @@ words:
   - dineshg
   - distro
   - distros
-  - dmitrii
+  - dmitry
   - dmitryax
   - dnsmichi
   - dpauls
@@ -306,6 +309,7 @@ words:
   - proto
   - protos
   - pytest
+  - pyyaml
   - raesene
   - readmemd
   - reiley
@@ -369,6 +373,7 @@ words:
   - unstaffed
   - usermod
   - vanityurls
+  - venv
   - vtex
   - warre
   - workstream
