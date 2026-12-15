@@ -144,7 +144,10 @@ people:
     name: Braydon Kains
     company: Google
     slackMemberId: U047D3ETU8P
-  breedx-splk: {}
+  breedx-splk:
+    name: Jason Plumb
+    company: Splunk
+    slackMemberId: U01GM195RNC
   brettmc:
     name: Brett McBride
     company: Deakin University
