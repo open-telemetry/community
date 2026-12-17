@@ -50,7 +50,9 @@ people:
     company: Grafana Labs
     slackMemberId: U03LNMXJXB8
   ArielDemarco: {}
-  ChrisLightfootWild: {}
+  ChrisLightfootWild:
+    name: Chris Lightfoot-Wild
+    slackMemberId: U05MDKMM15J
   ChrsMark:
     name: Christos Markou
     company: Elastic
