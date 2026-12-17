@@ -23,6 +23,8 @@ jobs:
         run: python -m unittest discover -s scripts/move-to-emeritus/tests
       - name: Test sync-maintainers script
         run: python -m unittest discover -s scripts/sync-maintainers/tests
+      - name: Test create-github-comments script
+        run: python -m unittest discover -s scripts/gc-elections/create-github-comments/tests
   table-check:
     runs-on: ubuntu-latest
     steps:

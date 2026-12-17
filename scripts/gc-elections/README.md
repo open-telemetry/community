@@ -37,7 +37,7 @@ The script is idempotent: it can be re-run safely after regenerating the voters 
 * If the issue has no existing voter-notification comments, all voters from the file are posted in batches of 50 per comment (to work around GitHub's mention limit).
 * If the issue already has voter-notification comments, the script reconciles them with the current file: it removes `@handle` lines from existing comments for handles no longer in the roll (deleting the comment if it loses all its mentions), and posts additional comments only for handles in the roll that are not yet tagged.
 
-Voter-notification comments are identified by an exact match on the header text, so unrelated conversation comments on the issue are left untouched.
+Voter-notification comments are the ones posted by the authenticated `gh` user whose first line is an exact match on the header text, so unrelated conversation comments on the issue are left untouched. Anyone can post a comment starting with that header, and the script will not reconcile, rewrite or delete one it did not post itself.
 
 This script takes two arguments:
 * `-i issue_url`: the GitHub issue URL to add comments to (e.g. `https://github.com/open-telemetry/community/issues/1173`)

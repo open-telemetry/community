@@ -15,8 +15,9 @@ Behaviour:
     * Post additional comments (batched by 50) for handles in the roll that
       are not yet mentioned in any existing voter-notification comment.
 
-Voter-notification comments are identified by an exact match on the header
-string, so unrelated conversation comments are left untouched.
+Voter-notification comments are the ones posted by the authenticated `gh`
+user whose first line is an exact match on the header string, so unrelated
+conversation comments are left untouched.
 """
 
 import argparse
@@ -89,17 +90,34 @@ def gh_run(args, input_text=None):
     subprocess.run(['gh'] + args, input=input_text, text=True, check=True)
 
 
+def gh_login():
+    r = subprocess.run(
+        ['gh', 'api', 'user', '--jq', '.login'],
+        capture_output=True, text=True, check=True,
+    )
+    return r.stdout.strip()
+
+
 def build_body(handles):
     return HEADER + "\n\n" + "\n".join(f"* @{h}" for h in handles)
 
 
-def is_voter_comment(body):
+def has_voter_header(body):
     # Match only comments whose first line is exactly the header, so unrelated
     # conversation comments that happen to quote the invitation aren't touched.
     if not body:
         return False
     lines = body.splitlines()
     return bool(lines) and lines[0].strip() == HEADER
+
+
+def is_voter_comment(comment, login):
+    # The header is published in this repository and in every comment the
+    # script posts, so matching on it alone lets any account on the issue
+    # decide which handles count as tagged and which comment bodies the
+    # script rewrites. Only reconcile comments we posted ourselves.
+    author = ((comment.get('user') or {}).get('login') or '')
+    return author.lower() == login.lower() and has_voter_header(comment.get('body'))
 
 
 def extract_mentions(body):
@@ -206,12 +224,24 @@ def main():
     voters = load_voters(VOTERS_ROLL_PATH)
     print(f"Loaded {len(voters)} voter(s)")
 
+    login = gh_login()
+    print(f"Authenticated as {login}")
+
     print(f"Fetching comments on {args.issue}")
     all_comments = gh_paginate_list(
         f'/repos/{owner}/{repo}/issues/{num}/comments'
     )
-    voter_comments = [c for c in all_comments if is_voter_comment(c.get('body'))]
+    voter_comments = [c for c in all_comments if is_voter_comment(c, login)]
     print(f"Found {len(voter_comments)} existing voter-notification comment(s)")
+    foreign = sum(
+        1 for c in all_comments
+        if has_voter_header(c.get('body')) and not is_voter_comment(c, login)
+    )
+    if foreign:
+        print(
+            f"Ignoring {foreign} comment(s) carrying the header but not posted "
+            f"by {login}"
+        )
 
     if not voter_comments:
         print(f"No existing voter-notification comments — posting all {len(voters)} voter(s)")
