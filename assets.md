@@ -159,6 +159,17 @@ Link: https://grafana.com/orgs/otelsigsecurity
 
 The GitHub organization `open-telemetry-private` also exists for this purpose.
 
+### Kapa.ai
+
+Link: https://app.kapa.ai
+
+- Provides the "Ask AI" assistant on https://opentelemetry.io and the hosted
+  MCP server at https://opentelemetry.mcp.kapa.ai
+- Provided at no cost through the
+  [Kapa open source program](https://docs.kapa.ai/kapa-for-open-source)
+- Owner account: admin@opentelemetry.io
+- Admins: [@open-telemetry/governance-committee](https://github.com/orgs/open-telemetry/teams/governance-committee)
+
 ### Netlify
 
 Link: https://app.netlify.com/login
