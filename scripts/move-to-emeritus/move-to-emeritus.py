@@ -1589,6 +1589,26 @@ def _touch_last_updated(content, today_iso=None):
     return _LAST_UPDATED_RE.sub(replace, content, count=1)
 
 
+_PRIMARY_CONTACT_RE = re.compile(
+    r"^\s*primary:\s*['\"]?true['\"]?\s*(?:#.*)?$",
+    re.IGNORECASE | re.MULTILINE,
+)
+
+
+def _dropped_primary_contact(before, after):
+    """Return True if a removal took out an entry marked `primary: true`.
+
+    Security Insights expects one entry per contact list to carry that flag,
+    naming the first point of contact for that list. Dropping the entry is
+    right once the member is inactive, but nothing here can decide who takes
+    the designation over, so the PR has to say it is now unset.
+    """
+    return (
+        len(_PRIMARY_CONTACT_RE.findall(after))
+        < len(_PRIMARY_CONTACT_RE.findall(before))
+    )
+
+
 def _has_contact_entries_without_social(content):
     """Return True if the file has any list item that looks like a contact
     entry (starts with `- name:` or `- affiliation:`) but doesn't carry a
@@ -1824,6 +1844,15 @@ def create_emeritus_prs(inactive_report, repo_warnings, cutoff):
                     f"> [!NOTE]\n> `{si_path}` was also updated to remove the "
                     "above member(s)."
                 )
+                if _dropped_primary_contact(si_content, new_si):
+                    # The entry naming the first point of contact went with
+                    # the member, and only a maintainer can say who replaces
+                    # it.
+                    security_notes.append(
+                        f"> [!WARNING]\n> `{si_path}` no longer marks a "
+                        "primary contact. Set `primary: true` on another "
+                        "entry in the affected list(s) before merging."
+                    )
             if unresolved:
                 mentions = ", ".join("@" + u for u in unresolved)
                 security_notes.append(

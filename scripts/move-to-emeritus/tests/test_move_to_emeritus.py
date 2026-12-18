@@ -830,7 +830,9 @@ class CreateEmeritusPrsSecurityInsightsTest(unittest.TestCase):
         security-insights.yml change,
       - a follow-up issue path still runs when neither file changes,
       - the `[!WARNING]` note for repos with contact entries missing
-        `social:` URLs reaches the PR / issue body.
+        `social:` URLs reaches the PR / issue body,
+      - the `[!WARNING]` note for a removal that took out the entry marked
+        `primary: true` reaches the PR body.
     """
 
     README_WITH_ALICE_ACTIVE = (
@@ -928,6 +930,13 @@ class CreateEmeritusPrsSecurityInsightsTest(unittest.TestCase):
             "followup_body": followup_captured.get("body"),
             "followup_method": followup_captured.get("method"),
         }
+
+    def _security_write(self, result):
+        """Return the security-insights content the run committed."""
+        for path, content, _ in result["update_file"]:
+            if path == ".github/security-insights.yml":
+                return content
+        raise AssertionError("security-insights.yml was not written")
 
     def test_pr_opens_when_only_security_insights_changes(self):
         """README already lists Alice as Emeritus, but security-insights.yml
@@ -1063,6 +1072,40 @@ class CreateEmeritusPrsSecurityInsightsTest(unittest.TestCase):
                 )
 
                 self.assertNotIn("[!WARNING]", result["followup_body"])
+
+    def test_pr_body_warns_when_the_primary_contact_is_removed(self):
+        """Alice carries `primary: true`, so removing her leaves the list
+        with no first point of contact. Nothing here can pick the
+        replacement, so the PR body has to ask a maintainer for one.
+        """
+        result = self._run_with_mocks(
+            readme_tuple=(self.README_WITH_ALICE_ACTIVE, "sha", "README.md"),
+            security_tuple=(
+                self.SI_V2_WITH_ALICE_AND_BOB, "si-sha", ".github/security-insights.yml",
+            ),
+        )
+
+        self.assertNotIn("primary: true", self._security_write(result))
+        self.assertIn("no longer marks a primary contact", result["pr_body"])
+
+    def test_pr_body_stays_quiet_when_a_primary_contact_remains(self):
+        """Bob holds the designation here, so Alice's removal leaves
+        nothing for a maintainer to set.
+        """
+        doc = self.SI_V2_WITH_ALICE_AND_BOB.replace(
+            "social: https://github.com/alice\n      primary: true",
+            "social: https://github.com/alice\n      primary: false",
+        ).replace(
+            "social: https://github.com/bob\n      primary: false",
+            "social: https://github.com/bob\n      primary: true",
+        )
+        result = self._run_with_mocks(
+            readme_tuple=(self.README_WITH_ALICE_ACTIVE, "sha", "README.md"),
+            security_tuple=(doc, "si-sha", ".github/security-insights.yml"),
+        )
+
+        self.assertIn("primary: true", self._security_write(result))
+        self.assertNotIn("primary contact", result["pr_body"])
 
     def test_pr_separates_security_update_note_and_unresolved_warning(self):
         doc = self.SI_V2_WITH_ALICE_AND_BOB + (
