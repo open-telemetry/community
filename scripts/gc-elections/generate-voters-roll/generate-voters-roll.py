@@ -6,6 +6,7 @@
 import csv
 import datetime
 import os
+import re
 import time
 
 import requests
@@ -25,12 +26,24 @@ LFX_START_DATE = os.getenv("LFX_START_DATE", (_today - datetime.timedelta(days=3
 GH_MAX_ATTEMPTS = int(os.getenv("GITHUB_MAX_ATTEMPTS", "3"))
 GH_RETRY_DELAY = 2
 
+# The character set GitHub usernames are drawn from, capped at the 39 character
+# maximum. Deliberately not the full grammar (which also forbids consecutive and
+# leading or trailing hyphens) so grandfathered logins still resolve.
+GH_USERNAME_RE = re.compile(r'^[A-Za-z0-9-]{1,39}$')
+
 
 # Get GitHub login from lowercase username.
-# Returns None only for a confirmed missing account (404). Any other failure is
-# retried and then raised, so a rate limit, an auth error or a GitHub outage
-# aborts the run instead of quietly dropping an eligible voter from the roll.
+# Returns None for a handle that cannot be a GitHub username and for a confirmed
+# missing account (404). Any other failure is retried and then raised, so a rate
+# limit, an auth error or a GitHub outage aborts the run instead of quietly
+# dropping an eligible voter from the roll.
 def get_github_login(username):
+    # The handle is a path segment of the request below, so a '/', '..', '?' or
+    # '#' in it addresses a different API resource whose 'login' is not this
+    # contributor's: '../orgs/open-telemetry' resolves to the org account.
+    if not GH_USERNAME_RE.match(username or ""):
+        print(f"Not a GitHub username, skipping: {username!r}")
+        return None
     print(f"Getting GitHub login for {username}")
     url = f'https://api.github.com/users/{username}'
     headers = {}
